@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhytoTeam Hub v5.3 — ระบบนับ คัดแยก และวิเคราะห์ดัชนีแพลงก์ตอนพืช (มก. บางเขน)</title>
+  <title>PhytoTeam Hub — ระบบนับ คัดแยก และวิเคราะห์ดัชนีแพลงก์ตอนพืช (มก. บางเขน)</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -241,7 +241,7 @@
     }
     .hidden { display: none !important; }
 
-    /* Search & Filter Toolbar */
+    /* Search, Checkboxes & Filter Toolbar */
     .toolbar-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -306,6 +306,7 @@
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
+      margin-bottom: 10px;
     }
     .pill {
       border: 1px solid var(--border);
@@ -323,7 +324,38 @@
       border-color: var(--dark);
     }
 
-    /* 2-Column Cards Grid */
+    /* Checkboxes Bar (Restored from v5.1) */
+    .checkbox-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .chk-label:hover { background: #f1f5f9; }
+    .chk-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* 2-Column Cards Grid (Exact v5.1 Layout) */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -719,7 +751,7 @@
         <div class="brand">
           <div class="brand-icon">🔬</div>
           <div>
-            <h1 class="brand-title">PhytoTeam Hub v5.3 — ระบบนับ คัดแยก และวิเคราะห์ดัชนีแพลงก์ตอนพืช (มก. บางเขน)</h1>
+            <h1 class="brand-title">PhytoTeam Hub — ระบบนับ คัดแยก และวิเคราะห์ดัชนีแพลงก์ตอนพืช (มก. บางเขน)</h1>
             <div class="sync-bar">
               <span id="syncStatusBadge" class="badge-sync">● ซิงก์แล้ว</span>
               <button class="btn-mini" onclick="fetchRemoteData(true)">🔄 ซิงก์ข้อมูลล่าสุด</button>
@@ -753,7 +785,7 @@
   </header>
 
   <main class="container">
-    <!-- TAB 1: COUNTING & IDENTIFICATION -->
+    <!-- TAB 1: COUNTING & IDENTIFICATION (v5.1 Layout + Checkboxes) -->
     <section id="tab1View">
       <div class="toolbar-card">
         <div class="search-row">
@@ -761,11 +793,26 @@
           <button class="btn-primary" onclick="openAddModal()">+ เพิ่มชนิดใหม่นอกลิสต์</button>
         </div>
         <div class="filter-pills" id="phylumFilterBar"></div>
+        <div class="checkbox-bar">
+          <span style="color:var(--muted); font-weight:700;">ตัวกรองด่วน:</span>
+          <label class="chk-label">
+            <input type="checkbox" id="chkSitePositive" onchange="renderCards()" />
+            แสดงเฉพาะที่นับได้ในจุดนี้ (&gt; 0)
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chkAnyPositive" onchange="renderCards()" />
+            แสดงเฉพาะที่พบในบ่อใดบ่อหนึ่ง (&gt; 0)
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chkOnlyCustom" onchange="renderCards()" />
+            แสดงเฉพาะรายการเพิ่มใหม่
+          </label>
+        </div>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; color:var(--muted);">
         <div id="activeContextLabel">กำลังแสดงข้อมูล...</div>
-        <button class="btn-mini" style="background:#fff; color:var(--primary); border-color:var(--border);" onclick="resetFilters()">รีเซ็ตตัวกรอง</button>
+        <button class="btn-mini" style="background:#fff; color:var(--primary); border-color:var(--border);" onclick="resetFilters()">รีเซ็ตตัวกรองทั้งหมด</button>
       </div>
 
       <div class="cards-grid" id="cardsGrid"></div>
@@ -991,9 +1038,8 @@
       "Phylum Dinophyta": { short: "Dinophyta", tagClass: "tag-dino", bg: "#f3e8ff", stroke: "#6d28d9", fill: "#ede9fe", caption: "ไดโนแฟลกเจลเลต" }
     };
 
-    /* Expanded Taxonomic Auto-Detect Knowledge Base (80+ Freshwater Genera) */
+    /* Taxonomic Auto-Detect Knowledge Base (80+ Freshwater Genera) */
     const AUTO_TAXA_KB = {
-      // Cyanobacteria
       "anabaena": { phylum: "Phylum Cyanobacteria", desc: "สายเซลล์กลมต่อกันคล้ายสร้อยลูกปัด มักพบเซลล์พิเศษขนาดใหญ่ (Heterocyst) คั่นในสาย" },
       "dolichospermum": { phylum: "Phylum Cyanobacteria", desc: "สายเซลล์กลมคล้ายสร้อยลูกปัด ลอยอิสระ มี Heterocyst และ Akinete คั่นในสาย" },
       "cylindrospermopsis": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายตรงหรือโค้งเล็กน้อย ปลายเรียวแหลม มักมีเซลล์รูปกรวยอยู่ที่ปลายสุดของสาย" },
@@ -1012,7 +1058,6 @@
       "chroococcus": { phylum: "Phylum Cyanobacteria", desc: "เซลล์กลมหรือครึ่งวงกลมอยู่รวมกันเป็นกลุ่ม 2–4 เซลล์ ล้อมรอบด้วยชั้นเมือกใสหนา" },
       "nostoc": { phylum: "Phylum Cyanobacteria", desc: "สายเซลล์กลมคล้ายลูกปัดขดพันกันหนาแน่นอยู่ภายในก้อนวุ้นทรงกลมหรือก้อนเมือก" },
 
-      // Euglenophyta
       "anisonema": { phylum: "Phylum Euglenophyta", desc: "แฟลกเจลเลตไม่มีสี ลำตัวรีแบนแข็ง มีร่องตามยาวและมีแส้ 2 เส้น (เส้นหนึ่งลากไปด้านหลัง)" },
       "euglena": { phylum: "Phylum Euglenophyta", desc: "ลำตัวทรงกระสวยยืดหยุ่นเปลี่ยนรูปได้ มักพบจุดตาสีแดง (Eyespot) ใกล้ส่วนหัวและคลอโรพลาสต์สีเขียว" },
       "lepocinclis": { phylum: "Phylum Euglenophyta", desc: "ลำตัวทรงกลมหรือทรงไข่ผนังแข็งไม่เปลี่ยนรูป ผิวมีลายเส้นเกลียว มักมีติ่งแหลมสั้นที่ปลายท้าย" },
@@ -1022,7 +1067,6 @@
       "trachelomonas": { phylum: "Phylum Euglenophyta", desc: "เซลล์ห่อหุ้มด้วยปลอกแข็งทรงกลมหรือรี สีน้ำตาลแดงหรือน้ำตาลเข้ม ผิวเรียบหรือมีหนามสั้น" },
       "colacium": { phylum: "Phylum Euglenophyta", desc: "เซลล์รูปร่างคล้าย Euglena แต่เกาะติดกับก้านเมือกแตกแขนง (มักเกาะบนแพลงก์ตอนสัตว์)" },
 
-      // Chlorophyta
       "actinastrum": { phylum: "Phylum Chlorophyta", desc: "โคโลนี 4–8 เซลล์ทรงกระบอกเรียว พุ่งออกจากจุดศูนย์กลางเป็นแฉก 3 มิติคล้ายดาว" },
       "ankistrodesmus": { phylum: "Phylum Chlorophyta", desc: "เซลล์เรียวยาวแหลมคล้ายเข็ม ตรงหรือโค้งเล็กน้อย มักรวมกันเป็นมัดหรือกระจุกไขว้กัน" },
       "monoraphidium": { phylum: "Phylum Chlorophyta", desc: "เซลล์เดี่ยวเรียวยาวคล้ายเข็มหรือพระจันทร์เสี้ยว ปลายเรียวแหลมทั้งสองข้าง ลอยเดี่ยว" },
@@ -1047,7 +1091,6 @@
       "tetraedron": { phylum: "Phylum Chlorophyta", desc: "เซลล์เดี่ยวแบนรูปสามเหลี่ยม สี่เหลี่ยม หรือหลายแฉก มุมแต่ละด้านมักมีหนามสั้น" },
       "volvox": { phylum: "Phylum Chlorophyta", desc: "โคโลนีทรงกลมขนาดใหญ่ ประกอบด้วยเซลล์นับพันเรียงที่ผิวและมีลูกโคโลนีกลมอยู่ข้างใน" },
 
-      // Charophyta
       "closterium": { phylum: "Phylum Charophyta", desc: "เซลล์เดี่ยวเรียวยาวโค้งงอคล้ายพระจันทร์เสี้ยว ปลายเรียวแหลมทั้งสองข้าง มีช่องว่างตรงกลางเซลล์" },
       "cosmarium": { phylum: "Phylum Charophyta", desc: "เซลล์เดี่ยวแบ่งครึ่งซ้ายขวาสมมาตร โดยมีรอยคอดเว้าลึกตรงกลาง (Isthmus) ผิวเรียบหรือมีตุ่ม" },
       "euastrum": { phylum: "Phylum Charophyta", desc: "เซลล์แบนแบ่งครึ่งสมมาตร มีรอยคอดกลางลึกและมีรอยเว้าตื้นตรงกลางปลายขั้วเซลล์ทั้งสองด้าน" },
@@ -1056,7 +1099,6 @@
       "staurastrum": { phylum: "Phylum Charophyta", desc: "เซลล์แบ่งครึ่งสมมาตร เมื่อมองจากด้านบนจะเห็นเป็นแฉกสามเหลี่ยมหรือหลายแฉกยื่นออก" },
       "staurodesmus": { phylum: "Phylum Charophyta", desc: "เซลล์แบ่งครึ่งสมมาตรคล้าย Staurastrum แต่แต่ละมุมมีหนามแหลมเดี่ยวยื่นออกชัดเจน" },
 
-      // Bacillariophyta
       "aulacoseira": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงกระบอกต่อกันเป็นสายยาวคล้ายข้อไม้ไผ่ มีหนามเล็กๆ เชื่อมระหว่างรอยต่อเซลล์" },
       "melosira": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงกระบอกสั้นหรือทรงกลมต่อกันเป็นสายยาว รอยต่อระหว่างเซลล์โค้งมน" },
       "cyclotella": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงกลมแบนคล้ายตลับยา ขอบนอกมีลายขีดรัศมี ส่วนตรงกลางเรียบหรือมีจุดกระจาย" },
@@ -1072,7 +1114,6 @@
       "ulnaria": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงเข็มเรียวยาวมาก (แยกมาจากสกุล Synedra) ปลายมนหรือเรียวเล็กน้อย" },
       "fragilaria": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงเข็มหรือกระสวยสั้น เรียงชิดติดกันด้านข้างเป็นแถบยาวคล้ายริบบิ้น" },
 
-      // Dinophyta
       "ceratium": { phylum: "Phylum Dinophyta", desc: "ไดโนแฟลกเจลเลตขนาดใหญ่ มีเขาแหลมยื่นยาว 3–4 แฉกชัดเจน เปลือกเป็นแผ่นเกราะมีร่องกลาง" },
       "peridinium": { phylum: "Phylum Dinophyta", desc: "ไดโนแฟลกเจลเลตทรงกลมหรือห้าเหลี่ยมสีน้ำตาลทอง เปลือกเป็นแผ่นเกราะหนา มีร่องคาดกลางลำตัว" },
       "gymnodinium": { phylum: "Phylum Dinophyta", desc: "ไดโนแฟลกเจลเลตเปลือยไม่มีแผ่นเกราะหนา ลำตัวทรงไข่ มีร่องคาดกลางลำตัวชัดเจน" }
@@ -1154,7 +1195,7 @@
     let userEditedDesc = false;
 
     try {
-      const savedVconc = localStorage.getItem("phyto_vconc_v53");
+      const savedVconc = localStorage.getItem("phyto_vconc_v54");
       if (savedVconc) {
         const parsed = JSON.parse(savedVconc);
         if (parsed.before && parsed.after) state.vconc = parsed;
@@ -1163,7 +1204,7 @@
 
     function saveVconcLocal() {
       try {
-        localStorage.setItem("phyto_vconc_v53", JSON.stringify(state.vconc));
+        localStorage.setItem("phyto_vconc_v54", JSON.stringify(state.vconc));
       } catch (e) {}
     }
 
@@ -1489,6 +1530,9 @@
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
+      document.getElementById("chkSitePositive").checked = false;
+      document.getElementById("chkAnyPositive").checked = false;
+      document.getElementById("chkOnlyCustom").checked = false;
       state.phylumFilter = "ALL";
       renderAll();
     }
@@ -1795,7 +1839,7 @@
           <line x1="44" y1="30" x2="44" y2="50" stroke="${meta.stroke}" stroke-dasharray="2,2" stroke-width="1.2"/>
           <line x1="76" y1="30" x2="76" y2="50" stroke="${meta.stroke}" stroke-dasharray="2,2" stroke-width="1.2"/>
         `;
-      } else if (g === "nitzschia" || g === "synedra" || g === "ulnaria" || g === "fragilaria") {
+      } else if (g === "nitzschia" || g === "synedra" || g === "ulnaria" || g === "fragilaria" || g === "ankistrodesmus" || g === "monoraphidium") {
         caption = "ทรงเข็มเรียวยาวปลายแหลม";
         svgBody = `
           <path d="M10,40 L26,34 L94,34 L110,40 L94,46 L26,46 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
@@ -1822,7 +1866,6 @@
           <line x1="48" y1="39" x2="72" y2="39" stroke="${meta.stroke}" stroke-width="2.2"/>
         `;
       } else {
-        // Fallback by Phylum
         if (phylum === "Phylum Cyanobacteria") {
           svgBody = `<rect x="18" y="33" width="84" height="14" rx="7" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/><line x1="36" y1="33" x2="36" y2="47" stroke="${meta.stroke}" stroke-width="1.5"/><line x1="54" y1="33" x2="54" y2="47" stroke="${meta.stroke}" stroke-width="1.5"/><line x1="72" y1="33" x2="72" y2="47" stroke="${meta.stroke}" stroke-width="1.5"/><line x1="90" y1="33" x2="90" y2="47" stroke="${meta.stroke}" stroke-width="1.5"/>`;
         } else if (phylum === "Phylum Euglenophyta") {
@@ -1891,10 +1934,20 @@
     function renderCards() {
       const list = state.data[state.period];
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const onlySitePos = document.getElementById("chkSitePositive").checked;
+      const onlyAnyPos = document.getElementById("chkAnyPositive").checked;
+      const onlyCustom = document.getElementById("chkOnlyCustom").checked;
 
       const genusMap = new Map();
       list.forEach(item => {
         if (state.phylumFilter !== "ALL" && item.phylum !== state.phylumFilter) return;
+        if (onlyCustom && !item.isCustom) return;
+
+        const siteCount = Number(item.counts[state.activeSite]) || 0;
+        const totalCount = item.counts.reduce((a, b) => a + (Number(b) || 0), 0);
+        if (onlySitePos && siteCount <= 0) return;
+        if (onlyAnyPos && totalCount <= 0) return;
+
         const gKey = item.genus.toLowerCase().replace(/[^a-z]/g, "");
         const descText = item.description || AUTO_TAXA_KB[gKey]?.desc || "";
         const matchSearch = !q ||
@@ -1925,7 +1978,7 @@
 
       const grid = document.getElementById("cardsGrid");
       if (groups.length === 0) {
-        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1; text-align:center; color:var(--muted);">ไม่พบรายการที่ค้นหา — กดปุ่ม <strong>"+ เพิ่มชนิดใหม่นอกลิสต์"</strong> ด้านบนเพื่อเพิ่มเข้าระบบกลางได้ทันที</div>`;
+        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1; text-align:center; color:var(--muted);">ไม่พบรายการตามเงื่อนไขที่เลือก — ลองเอาเครื่องหมายถูกในช่องตัวกรองออก หรือกด <strong>"+ เพิ่มชนิดใหม่นอกลิสต์"</strong></div>`;
         return;
       }
 
@@ -1941,18 +1994,19 @@
         const rowsHtml = grp.items.map(item => {
           const val = Number(item.counts[state.activeSite]) || 0;
           const searchUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent('"' + item.taxon + '" phytoplankton microscope')}`;
+          const encodedTaxon = encodeURIComponent(item.taxon);
           return `
             <div class="taxon-row ${val > 0 ? "has-count" : ""}">
               <div class="taxon-left">
                 <span class="taxon-label">${item.taxon}</span>
                 <a class="btn-img" href="${searchUrl}" target="_blank" rel="noopener">🖼️ เทียบรูปจริง</a>
-                ${item.isCustom ? `<button class="btn-del-taxon" onclick="deleteCustomTaxon('${item.taxon.replace(/'/g, "\\'")}')">🗑️ ลบรายการ</button>` : ""}
+                ${item.isCustom ? `<button class="btn-del-taxon" onclick="deleteCustomTaxon(decodeURIComponent('${encodedTaxon}'))">🗑️ ลบรายการ</button>` : ""}
               </div>
               <div class="counter-controls">
                 <span class="site-now-label">จุดนี้:</span>
                 <span class="count-badge">${val}</span>
-                <button class="btn-step" onclick="updateCount('${item.taxon.replace(/'/g, "\\'")}', -1)">-</button>
-                <button class="btn-step plus" onclick="updateCount('${item.taxon.replace(/'/g, "\\'")}', 1)">+1</button>
+                <button class="btn-step" onclick="updateCount(decodeURIComponent('${encodedTaxon}'), -1)">-</button>
+                <button class="btn-step plus" onclick="updateCount(decodeURIComponent('${encodedTaxon}'), 1)">+1</button>
               </div>
             </div>
           `;
