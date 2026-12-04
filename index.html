@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhytoTeam Hub v5 — ระบบนับและคัดแยกแพลงก์ตอนพืชร่วมกัน (มก. บางเขน)</title>
+  <title>PhytoTeam Hub v5.1 — ระบบนับและคัดแยกแพลงก์ตอนพืชร่วมกัน (มก. บางเขน)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,6 +20,7 @@
     .svg-box svg {
       width: 100%;
       height: 100%;
+      display: block;
     }
     ::-webkit-scrollbar {
       width: 8px;
@@ -49,11 +50,11 @@
 
   <!-- Add New Taxon Modal -->
   <div id="add-taxon-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-lg font-bold text-slate-900">+ เพิ่มชนิดใหม่นอกลิสต์</h3>
-          <p class="text-xs text-slate-500">ระบบจะเพิ่มแถวใหม่เข้า Google Sheets ทั้งรอบก่อนและหลังงานให้อัตโนมัติ</p>
+          <p class="text-xs text-slate-500">ระบบจะสร้างการ์ดพร้อมไอคอนโครงสร้างอัตโนมัติและบันทึกลง Google Sheets ทันที</p>
         </div>
         <button onclick="closeAddModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold text-lg">✕</button>
       </div>
@@ -61,123 +62,156 @@
       <div class="space-y-3">
         <div>
           <label for="new-phylum" class="block text-xs font-bold text-slate-700 mb-1">1. หมวดหมู่ (Phylum)</label>
-          <select id="new-phylum" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none">
+          <select id="new-phylum" onchange="updateModalMorphotypePreview()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none">
             <option value="Phylum Cyanobacteria">Phylum Cyanobacteria (สีเขียวแกมน้ำเงิน)</option>
+            <option value="Phylum Euglenophyta">Phylum Euglenophyta (ยูกลีนอยด์ / จุดตาแดง)</option>
             <option value="Phylum Chlorophyta">Phylum Chlorophyta (สาหร่ายสีเขียวสด)</option>
             <option value="Phylum Charophyta">Phylum Charophyta (เดสมิดส์ / สายเขียว)</option>
             <option value="Phylum Bacillariophyta">Phylum Bacillariophyta (ไดอะตอมสีน้ำตาลทอง)</option>
-            <option value="Phylum Euglenophyta">Phylum Euglenophyta (ยูกลีนอยด์ / จุดตาแดง)</option>
             <option value="Phylum Dinophyta">Phylum Dinophyta (ไดโนแฟลกเจลเลต)</option>
           </select>
         </div>
 
         <div>
-          <label for="new-taxon-name" class="block text-xs font-bold text-slate-700 mb-1">2. ชื่อวิทยาศาสตร์หรือรหัสชนิด (Taxon)</label>
-          <input id="new-taxon-name" type="text" placeholder="เช่น Chlorella sp. หรือ Ankistrodesmus sp."
+          <label for="new-taxon-name" class="block text-xs font-bold text-slate-700 mb-1">2. ชื่อสกุลหรือชนิด (Taxon Name)</label>
+          <input id="new-taxon-name" type="text" oninput="updateModalMorphotypePreview()" placeholder="เช่น Ceratium sp. หรือ Phacus orbicularis"
             class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none" />
-          <p class="text-[11px] text-slate-500 mt-1">* หากระบุได้ถึงระดับสกุลให้ลงท้ายด้วย <code class="bg-slate-100 px-1 rounded">sp.</code></p>
+          <p class="text-[11px] text-slate-500 mt-1">* หากระบุได้ถึงระดับสกุลให้ลงท้ายด้วย <code class="bg-slate-100 px-1 rounded">sp.</code> หรือระบุชื่อชนิดเต็มได้เลย</p>
         </div>
 
         <div>
-          <label for="new-init-count" class="block text-xs font-bold text-slate-700 mb-1">
-            3. จำนวนที่พบในจุดที่กำลังเลือก (<span id="modal-active-site-label" class="text-emerald-700">จุดที่ 1: โซน G</span>)
-          </label>
-          <input id="new-init-count" type="number" min="0" value="1"
-            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold font-mono-num text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+          <label for="new-description" class="block text-xs font-bold text-slate-700 mb-1">3. คำอธิบายลักษณะ / จุดสังเกต (Description)</label>
+          <textarea id="new-description" rows="2" placeholder="เช่น เซลล์มีเขา 3 แฉก สีน้ำตาลทอง เจอในจุดที่ 5"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
+          <div>
+            <label for="new-init-count" class="block text-xs font-bold text-slate-700 mb-1">
+              4. จำนวนที่นับได้ในจุดปัจจุบัน (<span id="modal-active-site-label" class="text-emerald-700">จุดที่ 1</span>)
+            </label>
+            <input id="new-init-count" type="number" min="0" value="1"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold font-mono-num text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+          </div>
+
+          <!-- Live Auto-Morphotype Preview Badge -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center gap-2.5">
+            <div id="modal-svg-preview" class="svg-box w-20 h-14 shrink-0 rounded-lg overflow-hidden border border-slate-200"></div>
+            <div class="min-w-0">
+              <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ไอคอนอัตโนมัติ</span>
+              <p id="modal-morph-label" class="text-[11px] text-slate-600 leading-tight mt-1 truncate">สร้างรูปทรงจากสกุล/ไฟลัม</p>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
         <button onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">ยกเลิก</button>
-        <button id="submit-new-taxon-btn" onclick="submitNewTaxon()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm">
+        <button onclick="submitNewTaxon()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm">
           บันทึกเข้าระบบกลาง
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Sticky Top Header & Controls -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 pb-2.5 space-y-2.5">
+  <!-- Delete Custom Taxon Confirmation Modal -->
+  <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0 font-bold">🗑️</div>
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">ยืนยันการลบรายการเพิ่มใหม่</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            คุณต้องการลบ <strong id="delete-target-name" class="text-rose-700 italic"></strong> ออกจากระบบและลบแถวออกจาก Google Sheets ทั้งรอบก่อนและหลังงานใช่หรือไม่?
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">ยกเลิก</button>
+        <button onclick="confirmDeleteTaxon()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm">
+          ยืนยันลบรายการนี้
+        </button>
+      </div>
+    </div>
+  </div>
 
-      <!-- Top Row: Title, Sync Status & Period Switcher -->
+  <!-- Sticky Top Header & Navigation Layout -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-2.5">
+
+      <!-- Row 1: App Title, Sync Status & Period Toggle -->
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-        <div class="flex items-start sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-lg shrink-0">
-              🔬
-            </div>
-            <div>
-              <h1 class="text-sm sm:text-lg font-bold tracking-tight leading-snug">
-                PhytoTeam Hub v5 — ระบบนับและคัดแยกแพลงก์ตอนพืชร่วมกัน (มก. บางเขน)
-              </h1>
-              <div class="flex flex-wrap items-center gap-2 mt-0.5">
-                <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-slate-700">
-                  ⏳ กำลังเชื่อมต่อ Google Sheets...
-                </span>
-                <button onclick="manualRefresh()" class="text-[11px] font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded-full border border-slate-700 transition">
-                  🔄 ซิงก์ข้อมูลล่าสุด
-                </button>
-                <span id="last-sync-time" class="text-[11px] text-slate-400 hidden sm:inline"></span>
-              </div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-lg shrink-0">
+            🔬
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-lg font-bold tracking-tight leading-snug">
+              PhytoTeam Hub v5.1 — ระบบนับและคัดแยกแพลงก์ตอนพืชร่วมกัน (มก. บางเขน)
+            </h1>
+            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+              <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700">
+                🟡 กำลังเชื่อมต่อ Google Sheets...
+              </span>
+              <button onclick="manualRefresh()" class="text-[11px] font-bold text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-0.5 rounded-full border border-slate-600 transition">
+                🔄 ซิงก์ข้อมูลล่าสุด
+              </button>
+              <span id="last-sync-time" class="text-[11px] text-slate-400 hidden sm:inline"></span>
             </div>
           </div>
         </div>
 
-        <!-- Period Switcher (Before vs After Kaset Fair) -->
-        <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700 self-start lg:self-auto w-full sm:w-auto">
+        <!-- Period Toggle Buttons -->
+        <div class="grid grid-cols-2 sm:flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700 self-start lg:self-auto w-full sm:w-auto gap-1">
           <button id="period-btn-before" onclick="switchPeriod('before')"
-            class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-sm">
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-sm text-center">
             🟢 รอบก่อนงานเกษตรแฟร์ (Before)
           </button>
           <button id="period-btn-after" onclick="switchPeriod('after')"
-            class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white text-center">
             🟠 รอบหลังงานเกษตรแฟร์ (After)
           </button>
         </div>
       </div>
 
-      <!-- Second Row: 5-Site Selector Bar + 2 Main View Tabs -->
-      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2 pt-0.5">
-        <!-- 5-Site Selector Bar -->
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-1 flex items-center gap-1 overflow-x-auto" id="site-selector-bar">
-          <!-- Site buttons injected by JS -->
-        </div>
-
-        <!-- 2 Main Tabs -->
-        <nav class="grid grid-cols-2 bg-slate-800 p-1 rounded-xl border border-slate-700 shrink-0">
-          <button id="tab-btn-count" onclick="switchTab('count')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-sky-600 text-white shadow-sm">
-            🔬 หน้าส่องกล้อง &amp; กดนับ
-          </button>
-          <button id="tab-btn-summary" onclick="switchTab('summary')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white flex items-center justify-center gap-1.5">
-            <span>📊 หน้ารวมผล 5 จุด (Read-Only)</span>
-            <span id="summary-total-badge" class="bg-slate-700 text-emerald-300 text-[11px] px-2 py-0.2 rounded-full font-mono-num">238</span>
-          </button>
-        </nav>
+      <!-- Row 2: Full-width 5-Site Selector Bar (All 5 sites clearly visible) -->
+      <div id="site-selector-bar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+        <!-- Site buttons injected by JS -->
       </div>
+
+      <!-- Row 3: Two Large Main Navigation Tabs -->
+      <nav class="grid grid-cols-2 gap-2 pt-0.5">
+        <button id="tab-btn-count" onclick="switchTab('count')"
+          class="py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-sky-600 text-white shadow-sm flex items-center justify-center gap-2 border border-sky-400/50">
+          <span>🔬 หน้าส่องกล้อง &amp; กดนับ</span>
+        </button>
+        <button id="tab-btn-summary" onclick="switchTab('summary')"
+          class="py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white flex items-center justify-center gap-2 border border-slate-700">
+          <span>📊 หน้ารวมผล 5 จุด (Read-Only)</span>
+          <span id="summary-total-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs px-2.5 py-0.5 rounded-full font-mono-num">238</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
 
-    <!-- ==================== TAB 1: COUNTING & IDENTIFICATION ==================== -->
+    <!-- ==================== TAB 1: COUNTING & IDENTIFICATION WORKSPACE ==================== -->
     <section id="view-count" class="space-y-4">
 
-      <!-- Search, Filters, Toggle & Add Custom Taxon -->
+      <!-- Search, Phylum Filters & Add Custom Taxon -->
       <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
         <div class="flex flex-col md:flex-row gap-2.5">
           <!-- Search Input -->
           <div class="relative flex-1">
-            <input id="search-input" type="text" placeholder="ค้นหาชื่อสกุล, ชนิด, หรือจุดสังเกต (เช่น Chlorella, Phacus, หางยาว, มีหนาม, จุดตาแดง, ปลอก)..."
+            <input id="search-input" type="text" placeholder="ค้นหาชื่อสกุล, ชนิด, ไฟลัม หรือคำอธิบายลักษณะ (เช่น Ceratium, Phacus, หางยาว, มีหนาม, จุดตาแดง)..."
               class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-20 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none" />
             <span class="absolute left-3.5 top-2.5 text-slate-400">🔎</span>
-            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-2 px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">ล้าง</button>
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-2 px-2.5 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">ล้าง</button>
           </div>
 
-          <!-- Add New Taxon Button -->
+          <!-- Prominent Add New Taxon Button -->
           <button onclick="openAddModal()"
             class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition flex items-center justify-center gap-1.5 shrink-0">
             <span>+ เพิ่มชนิดใหม่นอกลิสต์</span>
@@ -185,12 +219,12 @@
         </div>
 
         <!-- Phylum Filter Pills & Show Only Counted Toggle -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-1 border-t border-slate-100">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 pt-1 border-t border-slate-100">
           <div id="phylum-filter-bar" class="flex flex-wrap gap-1.5">
-            <!-- Pills rendered via JS -->
+            <!-- Filter pills rendered via JS -->
           </div>
 
-          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer select-none bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 shrink-0 self-start lg:self-auto">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer select-none bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 shrink-0 self-start xl:self-auto">
             <input id="only-counted-checkbox" type="checkbox" onchange="toggleOnlyCounted(this.checked)" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
             <span>แสดงเฉพาะตัวที่นับแล้ว (&gt;0)</span>
           </label>
@@ -200,7 +234,7 @@
       <!-- Active Context Strip -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600 px-1">
         <div>
-          กำลังบันทึกให้: <strong id="active-context-text" class="text-emerald-700">🟢 รอบก่อนงานเกษตรแฟร์ • จุดที่ 1: โซน G (หอหญิง)</strong>
+          กำลังบันทึกให้: <strong id="active-context-text" class="text-emerald-700">🟢 รอบก่อนงานเกษตรแฟร์ (Before) • จุดที่ 1: โซน G (หอหญิง)</strong>
           <span class="mx-1.5 text-slate-300">|</span>
           แสดงผล <strong id="visible-cards-count" class="text-slate-900">0</strong> สกุล
         </div>
@@ -223,8 +257,35 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: STRICTLY READ-ONLY SUMMARY & EXPORT ==================== -->
+    <!-- ==================== TAB 2: READ-ONLY SUMMARY & DUAL EXPORT ==================== -->
     <section id="view-summary" class="hidden space-y-4">
+
+      <!-- Top Summary Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">จำนวนตัวรวมทั้งหมด (Grand Total)</span>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="stat-grand-total" class="text-2xl sm:text-3xl font-bold text-emerald-700 font-mono-num">238</span>
+            <span class="text-xs font-semibold text-slate-500">ตัว (Units)</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">จำนวนชนิดที่พบ (Taxa Richness, S)</span>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="stat-taxa-richness" class="text-2xl sm:text-3xl font-bold text-sky-700 font-mono-num">33</span>
+            <span class="text-xs font-semibold text-slate-500">รายการ (Taxa)</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">กลุ่มเด่นสูงสุด (Dominant Phylum)</span>
+          <div class="mt-1">
+            <div id="stat-dominant-phylum" class="text-base sm:text-lg font-bold text-slate-900 truncate">Phylum Chlorophyta</div>
+            <div id="stat-dominant-share" class="text-xs font-semibold text-slate-500">0 ตัว (0.0%)</div>
+          </div>
+        </div>
+      </div>
 
       <!-- Export & Filter Toolbar -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -235,7 +296,7 @@
               🟢 รอบก่อนงานเกษตรแฟร์ (Before)
             </span>
           </div>
-          <p class="text-xs text-slate-500">ล็อกการแก้ไขตัวเลขและซ่อนปุ่มลบในหน้านี้ เพื่อป้องกันสมาชิกกดพลาดขณะดูภาพรวม</p>
+          <p class="text-xs text-slate-500">ล็อกการแก้ไขตัวเลขและซ่อนปุ่มลบในหน้านี้ เพื่อป้องกันการแก้ไขโดยไม่ตั้งใจ</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -244,14 +305,14 @@
             <span>แสดงเฉพาะชนิดที่พบ (&gt;0)</span>
           </label>
 
-          <button onclick="copySummaryToClipboard()"
-            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shadow-2xs flex items-center gap-1.5">
-            <span>📋 คัดลอกตาราง (วางใน Excel/Sheets ได้ทันที)</span>
-          </button>
-
           <button onclick="downloadSummaryCSV()"
             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-2xs flex items-center gap-1.5">
-            <span>📥 ดาวน์โหลด Excel (.csv)</span>
+            <span>📥 ดาวน์โหลดไฟล์ CSV (Excel)</span>
+          </button>
+
+          <button onclick="copySummaryToClipboard()"
+            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shadow-2xs flex items-center gap-1.5">
+            <span>📋 คัดลอกตาราง (วางลง Excel ได้ทันที)</span>
           </button>
         </div>
       </div>
@@ -262,12 +323,12 @@
           <table class="w-full text-xs sm:text-sm text-left border-collapse">
             <thead>
               <tr class="bg-slate-900 text-white text-xs">
-                <th class="py-3.5 px-4 font-bold min-w-[230px] sticky left-0 bg-slate-900 z-10">Phylum / Taxon</th>
-                <th class="py-3 px-2.5 font-bold text-center min-w-[105px]">จุดที่ 1<br/><span class="text-[10px] font-normal text-slate-300">โซน G (หอหญิง)</span></th>
-                <th class="py-3 px-2.5 font-bold text-center min-w-[105px]">จุดที่ 2<br/><span class="text-[10px] font-normal text-slate-300">โซน E (พิพิธภัณฑ์)</span></th>
-                <th class="py-3 px-2.5 font-bold text-center min-w-[105px]">จุดที่ 3<br/><span class="text-[10px] font-normal text-slate-300">โซน D (หลังสหกรณ์)</span></th>
-                <th class="py-3 px-2.5 font-bold text-center min-w-[105px]">จุดที่ 4<br/><span class="text-[10px] font-normal text-slate-300">โซน M (KU HOME)</span></th>
-                <th class="py-3 px-2.5 font-bold text-center min-w-[105px]">จุดที่ 5<br/><span class="text-[10px] font-normal text-slate-300">โซน Food Truck</span></th>
+                <th class="py-3.5 px-4 font-bold min-w-[240px] sticky left-0 bg-slate-900 z-10">Phylum / Taxon</th>
+                <th class="py-3 px-2.5 font-bold text-center min-w-[110px]">จุดที่ 1<br/><span class="text-[10px] font-normal text-slate-300">โซน G (หอหญิง)</span></th>
+                <th class="py-3 px-2.5 font-bold text-center min-w-[110px]">จุดที่ 2<br/><span class="text-[10px] font-normal text-slate-300">โซน E (พิพิธภัณฑ์)</span></th>
+                <th class="py-3 px-2.5 font-bold text-center min-w-[110px]">จุดที่ 3<br/><span class="text-[10px] font-normal text-slate-300">โซน D (หลังสหกรณ์)</span></th>
+                <th class="py-3 px-2.5 font-bold text-center min-w-[110px]">จุดที่ 4<br/><span class="text-[10px] font-normal text-slate-300">โซน M (KU HOME)</span></th>
+                <th class="py-3 px-2.5 font-bold text-center min-w-[110px]">จุดที่ 5<br/><span class="text-[10px] font-normal text-slate-300">โซน Food Truck</span></th>
                 <th class="py-3 px-3 font-bold text-center w-24 bg-slate-800">รวมทั้งหมด</th>
               </tr>
             </thead>
@@ -286,457 +347,692 @@
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-3.5 px-4 text-center text-xs text-slate-500 mt-8">
-    PhytoTeam Hub v5 • เชื่อมต่อฐานข้อมูล Google Sheets อัตโนมัติ • โครงการประเมินและวิเคราะห์คุณภาพน้ำ มหาวิทยาลัยเกษตรศาสตร์ บางเขน
+    PhytoTeam Hub v5.1 • เชื่อมต่อฐานข้อมูล Google Sheets แบบเรียลไทม์ • โครงการประเมินและวิเคราะห์คุณภาพน้ำ มหาวิทยาลัยเกษตรศาสตร์ บางเขน
   </footer>
 
   <script>
-    // ==================== 1. BACKEND CONFIGURATION ====================
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxBwUiKjZ2OFZnilKFbggAEwuxNaHFGRWa_mnetpRns5BRa8JOQG0jD1vVD7Zm3yTn7MQ/exec';
-    const LOCAL_CACHE_KEY = 'phytoteam_hub_v5_cache';
+    // ==================== 1. BACKEND & SITE CONFIGURATION ====================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxBwUiKjZ2OFZnilKFbggAEwuxNaHFGRWa_mnetpRns5BRa8JOQG0jD1vVD7Zm3yTn7MQ/exec';
+    const LOCAL_CACHE_KEY = 'phytoteam_hub_v5_1_cache';
 
     const SITES = [
-      { index: 0, short: 'จุดที่ 1: โซน G (หอหญิง)', full: 'จุดที่ 1: โซน G (หอหญิง)' },
-      { index: 1, short: 'จุดที่ 2: โซน E (พิพิธภัณฑ์)', full: 'จุดที่ 2: โซน E (พิพิธภัณฑ์)' },
-      { index: 2, short: 'จุดที่ 3: โซน D (หลังสหกรณ์)', full: 'จุดที่ 3: โซน D (หลังสหกรณ์)' },
-      { index: 3, short: 'จุดที่ 4: โซน M (KU HOME)', full: 'จุดที่ 4: โซน M (KU HOME)' },
-      { index: 4, short: 'จุดที่ 5: โซน Food Truck', full: 'จุดที่ 5: โซน Food Truck' }
+      { index: 0, label: 'จุดที่ 1: โซน G (หอหญิง)' },
+      { index: 1, label: 'จุดที่ 2: โซน E (พิพิธภัณฑ์)' },
+      { index: 2, label: 'จุดที่ 3: โซน D (หลังสหกรณ์)' },
+      { index: 3, label: 'จุดที่ 4: โซน M (KU HOME)' },
+      { index: 4, label: 'จุดที่ 5: โซน Food Truck' }
     ];
 
     const PHYLUM_ORDER = [
       'Phylum Cyanobacteria',
+      'Phylum Euglenophyta',
       'Phylum Chlorophyta',
       'Phylum Charophyta',
       'Phylum Bacillariophyta',
-      'Phylum Euglenophyta',
       'Phylum Dinophyta'
     ];
 
     const PHYLUM_FILTERS = [
       { id: 'all', label: 'ทั้งหมด', dot: 'bg-slate-600', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
       { id: 'Phylum Cyanobacteria', label: 'Cyanobacteria', dot: 'bg-teal-500', badge: 'bg-teal-50 text-teal-800 border-teal-200' },
-      { id: 'Phylum Chlorophyta', label: 'Chlorophyta', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-      { id: 'Phylum Charophyta', label: 'Charophyta', dot: 'bg-lime-500', badge: 'bg-lime-50 text-lime-800 border-lime-200' },
+      { id: 'Phylum Euglenophyta', label: 'Euglenophyta', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+      { id: 'Phylum Chlorophyta', label: 'Chlorophyta', dot: 'bg-lime-500', badge: 'bg-lime-50 text-lime-800 border-lime-200' },
+      { id: 'Phylum Charophyta', label: 'Charophyta', dot: 'bg-green-600', badge: 'bg-green-50 text-green-800 border-green-200' },
       { id: 'Phylum Bacillariophyta', label: 'Bacillariophyta', dot: 'bg-amber-500', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
-      { id: 'Phylum Euglenophyta', label: 'Euglenophyta', dot: 'bg-rose-500', badge: 'bg-rose-50 text-rose-800 border-rose-200' },
-      { id: 'Phylum Dinophyta', label: 'Dinophyta', dot: 'bg-purple-500', badge: 'bg-purple-50 text-purple-800 border-purple-200' }
+      { id: 'Phylum Dinophyta', label: 'Dinophyta', dot: 'bg-purple-500', badge: 'bg-purple-50 text-purple-800 border-purple-200' },
+      { id: 'custom_only', label: 'เฉพาะรายการเพิ่มใหม่', dot: 'bg-sky-500', badge: 'bg-sky-50 text-sky-800 border-sky-200' }
     ];
 
-    // ==================== 2. CLEANED FRESHWATER CATALOG (NO MARINE TAXA) ====================
-    // Excludes Coscinodiscus, Rhizosolenia, Campylodiscus, Cyclotella stylorum
-    const BASE_CATALOG = [
-      // --- PHYLUM CYANOBACTERIA ---
-      {
-        genus: 'Anabaena',
-        phylum: 'Phylum Cyanobacteria',
-        note: 'เส้นสายประกอบด้วยเซลล์กลมหรือถังเบียร์เรียงต่อคล้ายสร้อยลูกปัด มีเซลล์พิเศษผนังหนาใส (Heterocyst) แทรกกลางสาย (คงรูปดีในฟอร์มาลิน 4%)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/>${[24,35,46,57,68,92,103,114,125,136].map((cx,i)=>`<circle cx="${cx}" cy="${48+Math.sin(i)*5}" r="5" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.3"/>`).join('')}<circle cx="80" cy="48" r="6.5" fill="#fef08a" stroke="#0f766e" stroke-width="1.6"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">สายสร้อยลูกปัด + Heterocyst แทรกกลาง</text></svg>`,
-        species: ['Anabaena sp.']
-      },
-      {
-        genus: 'Cylindrospermopsis',
-        phylum: 'Phylum Cyanobacteria',
-        note: 'เส้นสายเดี่ยวตรงหรือโค้งเล็กน้อย ปลายสายเรียวแหลม มักพบ Heterocyst รูปหยดน้ำที่ปลายสุดของสาย (syn. Raphidiopsis)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/><g transform="rotate(-10 80 48)"><path d="M18,48 L30,43 L130,43 L142,48 L130,53 L30,53 Z" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.4"/><polygon points="18,48 30,43 30,53" fill="#fef08a" stroke="#0f766e" stroke-width="1.3"/><polygon points="142,48 130,43 130,53" fill="#fef08a" stroke="#0f766e" stroke-width="1.3"/></g><text x="80" y="90" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">สายตรง/โค้ง ปลายเรียวแหลม + Heterocyst ที่ปลาย</text></svg>`,
-        species: ['Cylindrospermopsis raciborskii']
-      },
-      {
-        genus: 'Geitlerinema',
-        phylum: 'Phylum Cyanobacteria',
-        isCustom: true,
-        note: 'เส้นสายขนาดเล็กมาก เรียวตรง ไม่มีปลอกเมือก ปลายสายเรียวสอบและมักโค้งงอเล็กน้อยคล้ายตะขอ',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/><path d="M22,52 L126,44 Q138,43 142,50" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">เส้นสายเรียวเล็ก ไม่มีปลอก ปลายโค้งงอ</text></svg>`,
-        species: ['Geitlerinema sp.']
-      },
-      {
-        genus: 'Merismopedia',
-        phylum: 'Phylum Cyanobacteria',
-        note: 'เซลล์กลมขนาดเล็กสีเขียวแกมน้ำเงิน เรียงตัวเป็นระเบียบในระนาบเดียวกันเป็นแผ่นตารางสี่เหลี่ยม (4, 16, 32, 64 เซลล์) ในวุ้นใส',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/><rect x="44" y="16" width="72" height="62" rx="8" fill="#ccfbf1" stroke="#5eead4" stroke-width="1.5"/>${[56,72,88,104].map(x=>[28,42,56,70].map(y=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#14b8a6" stroke="#0f766e" stroke-width="1"/>`).join('')).join('')}<text x="80" y="92" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">แผ่นตารางสี่เหลี่ยม เซลล์กลมเรียงเป็นแถว</text></svg>`,
-        species: ['Merismopedia sp.']
-      },
-      {
-        genus: 'Microcystis',
-        phylum: 'Phylum Cyanobacteria',
-        note: 'กลุ่มเซลล์กลมจิ๋ว (3–7 µm) อัดแน่นรวมกันเป็นก้อนวุ้นใสขนาดใหญ่ (>22 µm) รูปร่างก้อนไม่แน่นอนหรือเป็นรูพรุน',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/><path d="M42,32 Q65,16 95,24 Q124,28 118,54 Q114,78 82,74 Q46,76 38,54 Z" fill="#ccfbf1" stroke="#5eead4" stroke-dasharray="3,2" stroke-width="1.5"/>${[[55,40],[62,36],[69,41],[76,35],[84,38],[92,36],[99,42],[52,48],[60,46],[67,49],[75,45],[83,47],[91,45],[100,49],[56,56],[64,54],[72,57],[80,53],[88,56],[96,54],[62,64],[70,63],[78,65],[86,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.8" fill="#0d9488"/>`).join('')}<text x="80" y="92" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">เซลล์กลมจิ๋วอัดแน่นในก้อนวุ้นใสขนาดใหญ่</text></svg>`,
-        species: ['Microcystis sp.']
-      },
-      {
-        genus: 'Oscillatoria',
-        phylum: 'Phylum Cyanobacteria',
-        note: 'เส้นสายยาวตรงไม่แตกแขนง ไม่มีปลอกเมือกหนา ปลายสายทู่กลม (ไม่เรียวแหลม) เห็นปล้องเซลล์สั้นถี่ชัดเจนหลังดองฟอร์มาลิน 4%',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/><g transform="rotate(-8 80 48)"><rect x="20" y="42" width="120" height="12" rx="6" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>${Array.from({length:14},(_,i)=>`<line x1="${28+i*8}" y1="42" x2="${28+i*8}" y2="54" stroke="#0f766e" stroke-width="1"/>`).join('')}</g><text x="80" y="90" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">สายยาวตรงไม่มีกิ่ง ปลายทู่กลม ปล้องสั้นถี่</text></svg>`,
-        species: ['Oscillatoria sp.']
-      },
-      {
-        genus: 'Planktolyngbya',
-        phylum: 'Phylum Cyanobacteria',
-        isCustom: true,
-        note: 'เส้นสายเดี่ยวเรียวเล็กมาก ตรงหรือโค้งเป็นคลื่น ล้อมรอบด้วยปลอกเมือกใสบางๆ ที่ยื่นเลยปลายสายเซลล์ออกมาเล็กน้อย',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/><rect x="18" y="43" width="124" height="10" rx="5" fill="#ccfbf1" stroke="#5eead4" stroke-width="1.2"/><line x1="26" y1="48" x2="134" y2="48" stroke="#0d9488" stroke-width="3.5"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">สายเดี่ยวเรียวเล็กในปลอกใสบางๆ</text></svg>`,
-        species: ['Planktolyngbya limnetica']
-      },
-      {
-        genus: 'Pseudanabaena',
-        phylum: 'Phylum Cyanobacteria',
-        isCustom: true,
-        note: 'เส้นสายสั้นๆ เซลล์ทรงกระบอกเรียงต่อกันโดยมีรอยคอดลึกชัดเจนระหว่างเซลล์แต่ละปล้อง ไม่มี Heterocyst',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/>${[26,46,66,86,106,126].map(x=>`<rect x="${x}" y="43" width="17" height="10" rx="4" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.3"/>`).join('')}<text x="80" y="90" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">เซลล์กระบอกสั้น มีรอยคอดลึกกั้นระหว่างเซลล์</text></svg>`,
-        species: ['Pseudanabaena sp.']
-      },
-      {
-        genus: 'Spirulina',
-        phylum: 'Phylum Cyanobacteria',
-        note: 'เส้นสายสีเขียวแกมน้ำเงินบิดเป็นเกลียวสปริงสม่ำเสมอตลอดทั้งสาย (syn. Arthrospira) แยกสกุลได้ทันที',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0fdfa" rx="10"/><path d="M22,48 C30,28 38,28 46,48 C54,68 62,68 70,48 C78,28 86,28 94,48 C102,68 110,68 118,48 C126,28 134,28 140,48" fill="none" stroke="#0d9488" stroke-width="4.5" stroke-linecap="round"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#0f766e" font-weight="bold">เส้นสายบิดเป็นเกลียวสปริงสม่ำเสมอ</text></svg>`,
-        species: ['Spirulina sp.']
-      },
-
-      // --- PHYLUM CHLOROPHYTA ---
-      {
-        genus: 'Actinastrum',
-        phylum: 'Phylum Chlorophyta',
-        note: 'โคโลนี 4–16 เซลล์ ทรงกระสวยเรียวยาวพุ่งออกจากจุดศูนย์กลางเป็นแฉกรัศมี 3 มิติคล้ายดาว (A. hantzschii ปลายตัดทู่ / A. gracillimum ผอมยาวมาก)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><g transform="translate(80,48)">${[0,45,90,135,180,225,270,315].map(deg=>`<g transform="rotate(${deg})"><ellipse cx="21" cy="0" rx="17" ry="3.2" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/></g>`).join('')}<circle cx="0" cy="0" r="3.5" fill="#166534"/></g><text x="80" y="92" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">แฉก 3 มิติพุ่งออกจากจุดศูนย์กลาง</text></svg>`,
-        species: ['Actinastrum sp.', 'Actinastrum hantzschii', 'Actinastrum gracillimum']
-      },
-      {
-        genus: 'Carteria',
-        phylum: 'Phylum Chlorophyta',
-        note: 'เซลล์เดี่ยวทรงกลมหรือรี สีเขียวสด คลอโรพลาสต์รูปถ้วย มีเส้นแส้ 4 เส้น (หลังดองฟอร์มาลินเส้นแส้มักหลุด แนะนำลง Carteria sp.)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><path d="M77,28 Q62,12 48,15 M79,28 Q70,10 60,8 M81,28 Q90,10 100,8 M83,28 Q98,12 112,15" fill="none" stroke="#15803d" stroke-width="1.4"/><ellipse cx="80" cy="52" rx="18" ry="22" fill="#bbf7d0" stroke="#15803d" stroke-width="1.7"/><path d="M64,49 A16,18 0 1,0 96,49 L90,49 A10,12 0 1,1 70,49 Z" fill="#22c55e"/><text x="80" y="91" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">เซลล์เดี่ยวกลม/รี + แฟลกเจลลา 4 เส้น</text></svg>`,
-        species: ['Carteria sp.']
-      },
-      {
-        genus: 'Chlorella',
-        phylum: 'Phylum Chlorophyta',
-        isCustom: true,
-        note: 'เซลล์เดี่ยวทรงกลมขนาดเล็กสีเขียวสด ไม่มีแฟลกเจลลาและไม่มีหนาม คลอโรพลาสต์รูปถ้วย (มักติดค้างมากับตะกอนในถุงกรอง)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><circle cx="64" cy="46" r="14" fill="#bbf7d0" stroke="#15803d" stroke-width="1.7"/><path d="M52,44 A12,12 0 1,0 76,44 L71,44 A7,7 0 1,1 57,44 Z" fill="#22c55e"/><circle cx="102" cy="54" r="11" fill="#bbf7d0" stroke="#15803d" stroke-width="1.6"/><path d="M93,52 A9,9 0 1,0 111,52 L107,52 A5,5 0 1,1 97,52 Z" fill="#22c55e"/><text x="80" y="91" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">เซลล์กลมเล็กสีเขียว คลอโรพลาสต์รูปถ้วย</text></svg>`,
-        species: ['Chlorella sp.']
-      },
-      {
-        genus: 'Coelastrum',
-        phylum: 'Phylum Chlorophyta',
-        note: 'โคโลนีทรงกลมกลวง 3 มิติ (คล้ายลูกฟุตบอล) ประกอบด้วยเซลล์กลมหรือหกเหลี่ยม 8–32 เซลล์ เชื่อมติดกันด้วยปุ่มผนังเซลล์สั้นๆ',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><g transform="translate(80,48)">${[0,60,120,180,240,300].map(deg=>{const r=deg*Math.PI/180;return `<circle cx="${20*Math.cos(r)}" cy="${20*Math.sin(r)}" r="9" fill="#22c55e" stroke="#14532d" stroke-width="1.4"/>`;}).join('')}<circle cx="0" cy="-9" r="9" fill="#4ade80" stroke="#14532d" stroke-width="1.4"/><circle cx="-8" cy="6" r="9" fill="#4ade80" stroke="#14532d" stroke-width="1.4"/><circle cx="8" cy="6" r="9" fill="#4ade80" stroke="#14532d" stroke-width="1.4"/></g><text x="80" y="92" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">ลูกบอลกลวง 3 มิติ เซลล์เชื่อมติดกันแน่น</text></svg>`,
-        species: ['Coelastrum sp.']
-      },
-      {
-        genus: 'Dictyosphaerium',
-        phylum: 'Phylum Chlorophyta',
-        note: 'เซลล์รูปรีหรือกลมเกาะกันเป็นกลุ่มย่อยละ 4 เซลล์ เชื่อมด้วยเส้นก้านวุ้นใสแตกแขนงเป็นคู่ภายในก้อนวุ้น',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><circle cx="80" cy="48" r="35" fill="#dcfce7" stroke="#86efac" stroke-dasharray="3,2" stroke-width="1.4"/><g stroke="#16a34a" stroke-width="1.3"><line x1="80" y1="48" x2="62" y2="33"/><line x1="80" y1="48" x2="98" y2="33"/><line x1="80" y1="48" x2="62" y2="63"/><line x1="80" y1="48" x2="98" y2="63"/></g>${[[57,28],[67,28],[57,38],[67,38],[93,28],[103,28],[93,38],[103,38],[57,58],[67,58],[57,68],[67,68],[93,58],[103,58],[93,68],[103,68]].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="4.2" fill="#22c55e" stroke="#14532d" stroke-width="1"/>`).join('')}<text x="80" y="93" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">กลุ่มละ 4 เซลล์ เชื่อมด้วยก้านวุ้นใสแตกแขนง</text></svg>`,
-        species: ['Dictyosphaerium tetrachotomum']
-      },
-      {
-        genus: 'Dimorphococcus',
-        phylum: 'Phylum Chlorophyta',
-        isCustom: true,
-        note: 'กลุ่มเซลล์ละ 4 เซลล์ เชื่อมด้วยเส้นสายผนังเซลล์แม่ เซลล์คู่ด้านในเป็นทรงรี ส่วนเซลล์คู่ด้านนอกโค้งเว้าเป็นรูปหัวใจหรือรูปไต',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><path d="M55,52 Q80,35 105,52" fill="none" stroke="#15803d" stroke-width="1.5"/><ellipse cx="73" cy="48" rx="5" ry="9" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><ellipse cx="87" cy="48" rx="5" ry="9" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><path d="M58,42 C48,42 48,60 58,60 C63,60 64,51 58,42 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.2"/><path d="M102,42 C112,42 112,60 102,60 C97,60 96,51 102,42 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.2"/><text x="80" y="91" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">กลุ่ม 4 เซลล์ คู่นอกโค้งเว้าคล้ายรูปไต/หัวใจ</text></svg>`,
-        species: ['Dimorphococcus sp.']
-      },
-      {
-        genus: 'Eudorina',
-        phylum: 'Phylum Chlorophyta',
-        note: 'โคโลนีทรงกลม/รี 16–32 เซลล์ เรียงตัวห่างกันเป็นระเบียบในก้อนวุ้นใส (มีช่องว่างระหว่างเซลล์ชัดเจน ต่างจาก Pandorina ที่เบียดแน่น)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><circle cx="80" cy="48" r="33" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>${[[80,23],[61,30],[99,30],[54,48],[71,41],[89,41],[106,48],[61,66],[80,57],[99,66],[80,73],[71,28],[89,28],[71,68],[89,68],[80,48]].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="4.2" fill="#16a34a" stroke="#14532d" stroke-width="1"/>`).join('')}<text x="80" y="92" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">16–32 เซลล์ เรียงห่างกันในก้อนวุ้นใส</text></svg>`,
-        species: ['Eudorina sp.', 'Eudorina elegans']
-      },
-      {
-        genus: 'Monoraphidium',
-        phylum: 'Phylum Chlorophyta',
-        note: 'เซลล์เดี่ยวเรียวยาวโค้งคล้ายพระจันทร์เสี้ยวหรือเข็ม ปลายแหลม ไม่มีช่องว่างใสที่ปลาย (ต่างจาก Closterium)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><path d="M32,64 Q80,16 128,64 Q80,32 32,64 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.4"/><text x="80" y="92" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">เซลล์เดี่ยวเรียวยาวโค้ง ไม่มีช่องใสที่ปลาย</text></svg>`,
-        species: ['Monoraphidium caribeum']
-      },
-      {
-        genus: 'Nephrocytium',
-        phylum: 'Phylum Chlorophyta',
-        note: 'กลุ่มเซลล์ 4–8 เซลล์ รูปเมล็ดถั่วหรือรูปไต ล้อมรอบอยู่ภายในเยื่อหุ้มเซลล์แม่ใสขอบเรียบ',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><ellipse cx="80" cy="48" rx="36" ry="25" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><path d="M56,39 C51,32 66,28 70,35 C73,41 61,44 56,39 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><path d="M88,35 C92,28 107,32 102,39 C97,44 85,41 88,35 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><path d="M56,57 C61,52 73,55 70,61 C66,68 51,64 56,57 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><path d="M88,61 C85,55 97,52 102,57 C107,64 92,68 88,61 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><text x="80" y="91" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">4–8 เซลล์รูปไตในปลอกวุ้นใสขอบเรียบ</text></svg>`,
-        species: ['Nephrocytium limneticum']
-      },
-      {
-        genus: 'Pandorina',
-        phylum: 'Phylum Chlorophyta',
-        note: 'โคโลนีทรงกลม 8–16 เซลล์ เบียดชิดอัดแน่นตรงกลางก้อนวุ้นจนเซลล์เป็นทรงเหลี่ยมคล้ายผลน้อยหน่า',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><circle cx="80" cy="48" r="30" fill="#dcfce7" stroke="#86efac" stroke-width="1.4"/><g transform="translate(80,48)">${[0,45,90,135,180,225,270,315].map(deg=>`<path d="M0,0 L-8,-19 A20,20 0 0,1 8,-19 Z" transform="rotate(${deg})" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/>`).join('')}<circle cx="0" cy="-7" r="5.5" fill="#16a34a" stroke="#14532d" stroke-width="1"/></g><text x="80" y="91" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">8–16 เซลล์เบียดชิดอัดแน่นคล้ายผลน้อยหน่า</text></svg>`,
-        species: ['Pandorina sp.']
-      },
-      {
-        genus: 'Pediastrum',
-        phylum: 'Phylum Chlorophyta',
-        note: 'โคโลนีแผ่นแบนวงกลมชั้นเดียวคล้ายดาว (P. duplex มีรูโปร่งระหว่างเซลล์ข้างใน / P. simplex เซลล์ชิดแน่น ขอบนอกแฉกเดี่ยว)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><g transform="translate(80,48)"><polygon points="0,-11 9,-5 9,5 0,11 -9,5 -9,-5" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/>${[0,60,120,180,240,300].map(deg=>`<g transform="rotate(${deg})"><polygon points="-9,-11 9,-11 13,-22 6,-18 0,-24 -6,-18 -13,-22" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/></g>`).join('')}</g><text x="80" y="92" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">แผ่นแบนวงกลมชั้นเดียว ขอบนอกมีแฉก</text></svg>`,
-        species: ['Pediastrum duplex', 'Pediastrum simplex']
-      },
-      {
-        genus: 'Quadricoccus',
-        phylum: 'Phylum Chlorophyta',
-        note: 'เซลล์ทรงรี 4 เซลล์ เกาะติดอยู่ที่ขอบของซากผนังเซลล์แม่รูปถ้วยใสภายในก้อนวุ้น',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><circle cx="80" cy="48" r="33" fill="#dcfce7" stroke="#86efac" stroke-dasharray="3,2" stroke-width="1.3"/><ellipse cx="80" cy="48" rx="15" ry="10" fill="none" stroke="#15803d" stroke-width="1.5"/><ellipse cx="63" cy="37" rx="5.5" ry="8" transform="rotate(-35 63 37)" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><ellipse cx="97" cy="37" rx="5.5" ry="8" transform="rotate(35 97 37)" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><ellipse cx="63" cy="59" rx="5.5" ry="8" transform="rotate(35 63 59)" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><ellipse cx="97" cy="59" rx="5.5" ry="8" transform="rotate(-35 97 59)" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><text x="80" y="92" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">4 เซลล์รีเกาะขอบผนังเซลล์แม่รูปถ้วยใส</text></svg>`,
-        species: ['Quadricoccus sp.', 'Quadricoccus laevis']
-      },
-      {
-        genus: 'Scenedesmus',
-        phylum: 'Phylum Chlorophyta',
-        note: 'เรียงแถว 2–8 เซลล์: S. quadricauda (มีหนาม 4 มุม) / S. protuberans (เซลล์ริมปลายยื่นโค้ง) / S. acuminatus (โค้งพระจันทร์เสี้ยวไม่มีหนาม) / S. javanensis (ซิกแซก)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><path d="M56,30 Q40,20 34,13 M56,66 Q40,76 34,83 M104,30 Q120,20 126,13 M104,66 Q120,76 126,83" fill="none" stroke="#14532d" stroke-width="1.5"/>${[56,72,88,104].map(cx=>`<rect x="${cx-7}" y="29" width="14" height="38" rx="7" fill="#22c55e" stroke="#14532d" stroke-width="1.4"/>`).join('')}<text x="80" y="93" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">เรียงแถว 2–8 เซลล์ (มีหนาม / ซิกแซก / โค้ง)</text></svg>`,
-        species: ['Scenedesmus sp.', 'Scenedesmus quadricauda', 'Scenedesmus protuberans', 'Scenedesmus acuminatus', 'Scenedesmus javanensis']
-      },
-      {
-        genus: 'Schroederia',
-        phylum: 'Phylum Chlorophyta',
-        note: 'เซลล์เดี่ยวทรงกระสวยบิดเกลียวเล็กน้อย ตรงกลางป่องเห็นคลอโรพลาสต์ ปลายสองข้างเรียวเป็นหางเส้นด้ายยาว',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><path d="M14,42 Q32,48 48,48 M112,48 Q128,48 146,54" fill="none" stroke="#15803d" stroke-width="1.4"/><path d="M48,48 Q80,34 112,48 Q80,62 48,48 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">กระสวยบิดเกลียว ปลายเรียวเป็นหางเส้นด้ายยาว</text></svg>`,
-        species: ['Schroederia spiralis']
-      },
-      {
-        genus: 'Tetraedron',
-        phylum: 'Phylum Chlorophyta',
-        note: 'เซลล์เดี่ยวแบนทรงสี่เหลี่ยมหรือหลายเหลี่ยมมุมมน ขอบเว้าเข้าเล็กน้อย คงรูปดีหลังดองฟอร์มาลิน 4%',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><path d="M52,24 Q80,32 108,24 Q100,48 108,72 Q80,64 52,72 Q60,48 52,24 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.6"/><text x="80" y="91" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">เซลล์เดี่ยวแบนสี่เหลี่ยมมุมมน ขอบเว้าเล็กน้อย</text></svg>`,
-        species: ['Tetraedron sp.', 'Tetraedron minimum']
-      },
-      {
-        genus: 'Volvox',
-        phylum: 'Phylum Chlorophyta',
-        note: 'โคโลนีทรงกลมขนาดใหญ่มาก (350–500 µm เห็นชัดตั้งแต่ 40x–100x) เซลล์เล็กนับร้อยพันเรียงที่ผิว มักมีก้อนโคโลนีลูกอยู่ข้างใน',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ecfdf5" rx="10"/><circle cx="80" cy="48" r="35" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><circle cx="80" cy="48" r="31" fill="none" stroke="#22c55e" stroke-dasharray="2,3" stroke-width="2.2"/><circle cx="70" cy="42" r="9" fill="#4ade80" stroke="#15803d" stroke-width="1.2"/><circle cx="91" cy="54" r="7.5" fill="#4ade80" stroke="#15803d" stroke-width="1.2"/><text x="80" y="93" font-size="9" text-anchor="middle" fill="#166534" font-weight="bold">ทรงกลมใหญ่มาก มีก้อนโคโลนีลูกข้างใน</text></svg>`,
-        species: ['Volvox sp.']
-      },
-
-      // --- PHYLUM CHAROPHYTA ---
-      {
-        genus: 'Closterium',
-        phylum: 'Phylum Charophyta',
-        note: 'พระจันทร์เสี้ยวมีแถบใสตรงกลางและช่องใส (Vacuole) ที่ปลาย 2 ข้าง (C. moniliferum โค้งป้อมกลางป่อง / C. parvulum ผอมเรียว)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f7fee7" rx="10"/><path d="M22,64 Q80,8 138,64 Q80,34 22,64 Z" fill="#65a30d" stroke="#365314" stroke-width="1.5"/><rect x="76" y="24" width="8" height="16" fill="#ecfccb"/><circle cx="31" cy="57" r="3.5" fill="#ecfccb"/><circle cx="129" cy="57" r="3.5" fill="#ecfccb"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#3f6212" font-weight="bold">พระจันทร์เสี้ยว + ช่องใสที่ปลาย 2 ข้าง</text></svg>`,
-        species: ['Closterium sp.', 'Closterium moniliferum', 'Closterium parvulum']
-      },
-      {
-        genus: 'Cosmarium',
-        phylum: 'Phylum Charophyta',
-        isCustom: true,
-        note: 'เซลล์เดี่ยวสีเขียวสด แบ่งครึ่งสมมาตร 2 ซีก โดยมีรอยคอดเว้าลึกตรงกลางเซลล์ชัดเจน (คล้ายเลข 8 หรือถั่วลิสง) ผนังเรียบหรือมีตุ่มละเอียดไม่มีหนามยาว',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f7fee7" rx="10"/><path d="M80,45 C65,24 44,28 44,48 C44,68 65,72 80,51 C95,72 116,68 116,48 C116,28 95,24 80,45 Z" fill="#84cc16" stroke="#365314" stroke-width="1.7"/><circle cx="62" cy="48" r="5" fill="#ecfccb"/><circle cx="98" cy="48" r="5" fill="#ecfccb"/><text x="80" y="91" font-size="9" text-anchor="middle" fill="#3f6212" font-weight="bold">สมมาตร 2 ซีก รอยคอดลึกตรงกลางคล้ายเลข 8</text></svg>`,
-        species: ['Cosmarium sp.']
-      },
-      {
-        genus: 'Gonatozygon',
-        phylum: 'Phylum Charophyta',
-        note: 'เซลล์ทรงกระบอกยาวตรงคล้ายท่อนไม้ ปลายทั้งสองข้างตัดตรงและบานออกเล็กน้อย',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f7fee7" rx="10"/><path d="M20,41 L140,41 L138,44 L138,52 L140,55 L20,55 L22,52 L22,44 Z" fill="#bef264" stroke="#3f6212" stroke-width="1.5"/><rect x="26" y="45" width="108" height="6" fill="#65a30d"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#3f6212" font-weight="bold">ทรงกระบอกยาวตรงคล้ายท่อนไม้ ปลายตัดตรง</text></svg>`,
-        species: ['Gonatozygon sp.']
-      },
-      {
-        genus: 'Penium',
-        phylum: 'Phylum Charophyta',
-        note: 'เซลล์ทรงกระบอกตรงสั้นกว่า Gonatozygon ปลายกลมมน ตรงกลางลำตัวมีรอยคอดตื้นหรือแถบแบ่ง 2 ซีก',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f7fee7" rx="10"/><rect x="44" y="34" width="72" height="28" rx="12" fill="#84cc16" stroke="#365314" stroke-width="1.6"/><line x1="80" y1="34" x2="80" y2="62" stroke="#ecfccb" stroke-width="3"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#3f6212" font-weight="bold">ทรงกระบอกสั้นปลายกลมมน กลางมีรอยคอดตื้น</text></svg>`,
-        species: ['Penium sp.']
-      },
-      {
-        genus: 'Zygnema',
-        phylum: 'Phylum Charophyta',
-        note: 'สาหร่ายเส้นสายยาวไม่แตกแขนง ภายในแต่ละเซลล์มีคลอโรพลาสต์รูปดาว 2 ดวงเรียงคู่กันชัดเจน',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f7fee7" rx="10"/><rect x="16" y="32" width="128" height="32" fill="#ecfccb" stroke="#3f6212" stroke-width="1.6"/><line x1="58" y1="32" x2="58" y2="64" stroke="#3f6212" stroke-width="1.5"/><line x1="102" y1="32" x2="102" y2="64" stroke="#3f6212" stroke-width="1.5"/>${[30,46,72,88,115,131].map(cx=>`<polygon points="${cx},39 ${cx+2},45 ${cx+8},45 ${cx+3},49 ${cx+5},55 ${cx},51 ${cx-5},55 ${cx-3},49 ${cx-8},45 ${cx-2},45" fill="#65a30d"/>`).join('')}<text x="80" y="90" font-size="9" text-anchor="middle" fill="#3f6212" font-weight="bold">เส้นสายมีคลอโรพลาสต์รูปดาว 2 ดวงเรียงคู่</text></svg>`,
-        species: ['Zygnema stellinum']
-      },
-
-      // --- PHYLUM BACILLARIOPHYTA (FRESHWATER ONLY) ---
-      {
-        genus: 'Aulacoseira',
-        phylum: 'Phylum Bacillariophyta',
-        note: 'ไดอะตอมสายโซ่ทรงกระบอก (คล้ายกระป๋องน้ำอัดลมต่อกันเป็นสายยาว) ผนังซิลิกาสีน้ำตาลทอง คงรูปสมบูรณ์ในฟอร์มาลิน 4%',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fffbeb" rx="10"/>${[20,52,84,116].map(x=>`<rect x="${x}" y="35" width="28" height="26" fill="#fde68a" stroke="#92400e" stroke-width="1.6"/><rect x="${x+4}" y="40" width="20" height="16" fill="#f59e0b" fill-opacity="0.5"/>`).join('')}<text x="80" y="90" font-size="9" text-anchor="middle" fill="#92400e" font-weight="bold">ไดอะตอมสายโซ่ทรงกระบอกต่อกันเป็นปล้อง</text></svg>`,
-        species: ['Aulacoseira sp.']
-      },
-      {
-        genus: 'Cyclotella',
-        phylum: 'Phylum Bacillariophyta',
-        note: 'ไดอะตอมน้ำจืดสีน้ำตาลทอง ทรงกลมแบนคล้ายตลับยา ขอบนอกมีขีดรัศมีรอบวงชัดเจน ส่วนตรงกลางเรียบ (ใช้แทนตัวทะเล Coscinodiscus)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fffbeb" rx="10"/><circle cx="80" cy="48" r="32" fill="#fde68a" stroke="#92400e" stroke-width="2"/><circle cx="80" cy="48" r="18" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>${Array.from({length:24},(_,i)=>{const rad=(i*15)*Math.PI/180;return `<line x1="${80+19*Math.cos(rad)}" y1="${48+19*Math.sin(rad)}" x2="${80+31*Math.cos(rad)}" y2="${48+31*Math.sin(rad)}" stroke="#92400e" stroke-width="1.3"/>`;}).join('')}<text x="80" y="92" font-size="9" text-anchor="middle" fill="#92400e" font-weight="bold">ทรงกลมแบนคล้ายตลับยา ขีดรัศมีรอบวงนอก</text></svg>`,
-        species: ['Cyclotella sp.']
-      },
-      {
-        genus: 'Cymbella',
-        phylum: 'Phylum Bacillariophyta',
-        note: 'ไดอะตอมสีน้ำตาลทอง รูปเสี้ยวส้มหรือเรืออสมมาตร (ด้านหลังโค้งนูนมาก ด้านท้องแบนหรือโค้งน้อยกว่า)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fffbeb" rx="10"/><path d="M24,54 Q80,14 136,54 Q80,64 24,54 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1.8"/><path d="M28,53 Q80,38 132,53" fill="none" stroke="#78350f" stroke-width="1.4"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#92400e" font-weight="bold">รูปเสี้ยวส้ม/เรืออสมมาตร สีน้ำตาลทอง</text></svg>`,
-        species: ['Cymbella sp.', 'Cymbella tumida']
-      },
-      {
-        genus: 'Gyrosigma',
-        phylum: 'Phylum Bacillariophyta',
-        note: 'ไดอะตอมสีน้ำตาลทองขนาดใหญ่ ลำตัวเรียวยาวบิดโค้งเป็นรูปตัว S ร่องกลางโค้งตามรูปตัว S',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fffbeb" rx="10"/><path d="M24,68 C52,68 58,28 80,28 C102,28 108,68 136,28 C116,28 108,68 80,68 C52,68 44,28 24,68 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1.6"/><text x="80" y="91" font-size="9" text-anchor="middle" fill="#92400e" font-weight="bold">รูปตัว S เรียวยาว สีน้ำตาลทอง</text></svg>`,
-        species: ['Gyrosigma sp.']
-      },
-      {
-        genus: 'Navicula',
-        phylum: 'Phylum Bacillariophyta',
-        note: 'ไดอะตอมทรงเรือสมมาตร ตรงกลางป่องออก ปลายสองข้างเรียวแหลม มีร่องกลาง (Raphe) วิ่งผ่าตรงกลางเซลล์ชัดเจน',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fffbeb" rx="10"/><path d="M22,48 Q80,26 138,48 Q80,70 22,48 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1.7"/><line x1="28" y1="48" x2="132" y2="48" stroke="#78350f" stroke-width="1.4"/><circle cx="80" cy="48" r="2.5" fill="#78350f"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#92400e" font-weight="bold">ทรงเรือสมมาตร มีร่องกลางวิ่งผ่าตรงกลาง</text></svg>`,
-        species: ['Navicula sp.']
-      },
-      {
-        genus: 'Nitzschia',
-        phylum: 'Phylum Bacillariophyta',
-        note: 'ไดอะตอมสีน้ำตาลทอง ทรงเข็มหรือกระสวยเรียวยาว ปลายแหลม ร่องกลางชิดขอบด้านใดด้านหนึ่ง (N. clausii ปลายโค้งสลับด้านเล็กน้อย)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fffbeb" rx="10"/><path d="M20,48 Q80,35 140,48 Q80,61 20,48 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1.6"/><path d="M26,46 Q80,37 134,46" fill="none" stroke="#78350f" stroke-dasharray="2,2" stroke-width="1.5"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#92400e" font-weight="bold">ทรงเข็ม/กระสวยสีน้ำตาลทอง จุดเรียงชิดขอบ</text></svg>`,
-        species: ['Nitzschia sp.', 'Nitzschia clausii', 'Nitzschia dissipata']
-      },
-      {
-        genus: 'Synedra',
-        phylum: 'Phylum Bacillariophyta',
-        note: 'ไดอะตอมทรงเข็มยาวตรงมาก (100–300 µm) สีน้ำตาลทอง ปลายสองข้างเรียวแหลมหรือบานออกเล็กน้อย (syn. Ulnaria)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fffbeb" rx="10"/><rect x="12" y="45" width="136" height="6" rx="3" fill="#fbbf24" stroke="#92400e" stroke-width="1.4"/><line x1="16" y1="48" x2="144" y2="48" stroke="#78350f" stroke-dasharray="1,3" stroke-width="1.5"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#92400e" font-weight="bold">ไดอะตอมทรงเข็มยาวตรงมาก สีน้ำตาลทอง</text></svg>`,
-        species: ['Synedra sp.']
-      },
-      {
-        genus: 'Urosolenia',
-        phylum: 'Phylum Bacillariophyta',
-        note: 'ไดอะตอมน้ำจืดผนังบางใส ทรงกระบอกยาว ปลายสองข้างเรียวเป็นกรวยเอียงแล้วยื่นเป็นหนามเข็มยาว (ชื่อที่ถูกต้องแทนตัวทะเล Rhizosolenia)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fffbeb" rx="10"/><line x1="12" y1="42" x2="38" y2="42" stroke="#92400e" stroke-width="1.3"/><line x1="122" y1="54" x2="148" y2="54" stroke="#92400e" stroke-width="1.3"/><polygon points="38,42 54,41 106,41 122,54 106,55 54,55" fill="#fef3c7" stroke="#92400e" stroke-width="1.5"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#92400e" font-weight="bold">ทรงกระบอกใส ปลายกรวยเอียงมีหนามเข็มยาว</text></svg>`,
-        species: ['Urosolenia sp.']
-      },
-
-      // --- PHYLUM EUGLENOPHYTA ---
-      {
-        genus: 'Anisonema',
-        phylum: 'Phylum Euglenophyta',
-        isCustom: true,
-        note: 'ยูกลีนอยด์ไม่มีสี (Colorless euglenoid) เซลล์รูปไข่แบนเล็กน้อย มีร่องตามแนวยาวและเส้นแส้ 2 เส้น (เส้นหนึ่งชี้ไปข้างหน้า อีกเส้นยาวลากไปด้านหลัง)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1f2" rx="10"/><path d="M80,22 Q94,10 106,14" fill="none" stroke="#be123c" stroke-width="1.3"/><path d="M78,24 C65,45 62,72 52,88" fill="none" stroke="#be123c" stroke-width="1.5"/><ellipse cx="80" cy="48" rx="17" ry="23" fill="#ffe4e6" stroke="#9f1239" stroke-width="1.6"/><line x1="80" y1="26" x2="80" y2="70" stroke="#fda4af" stroke-width="1.3"/><text x="80" y="94" font-size="9" text-anchor="middle" fill="#9f1239" font-weight="bold">ยูกลีนอยด์ใสไม่มีสี + เส้นแส้ยาวลากด้านหลัง</text></svg>`,
-        species: ['Anisonema sp.']
-      },
-      {
-        genus: 'Euglena',
-        phylum: 'Phylum Euglenophyta',
-        note: 'ทรงกระสวยสีเขียว มีจุดตาสีแดง (E. acus ยาวเรียวคล้ายเข็มแข็ง / E. gracilis ป้อมสั้น / E. splendens ตัวใหญ่คลอโรพลาสต์แฉก / E. schmarda อ้วนปลายทู่)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1f2" rx="10"/><path d="M22,48 Q36,34 50,48" fill="none" stroke="#15803d" stroke-width="1.4"/><path d="M50,48 C62,32 105,36 132,48 C105,60 62,64 50,48 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.6"/><circle cx="59" cy="44" r="3" fill="#ef4444"/><text x="80" y="90" font-size="9" text-anchor="middle" fill="#9f1239" font-weight="bold">ทรงกระสวยสีเขียว + จุดตาสีแดง</text></svg>`,
-        species: ['Euglena sp.', 'Euglena acus', 'Euglena gracilis', 'Euglena splendens', 'Euglena schmarda']
-      },
-      {
-        genus: 'Lepocinclis',
-        phylum: 'Phylum Euglenophyta',
-        note: 'เซลล์สีเขียวผนังแข็งคงรูป มีจุดตาสีแดง ไม่มีปลอก (L. salina ทรงรีใหญ่ไม่มีติ่งหาง / L. ovum ทรงไข่มีติ่งสั้น / L. fusiformis ทรงกระสวยป้อม)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1f2" rx="10"/><ellipse cx="80" cy="49" rx="21" ry="24" fill="#22c55e" stroke="#14532d" stroke-width="1.7"/><circle cx="73" cy="35" r="3" fill="#ef4444"/><polygon points="77,73 83,73 80,79" fill="#14532d"/><text x="80" y="93" font-size="9" text-anchor="middle" fill="#9f1239" font-weight="bold">ทรงไข่/รีคงรูป + จุดตาแดง ไม่มีปลอก</text></svg>`,
-        species: ['Lepocinclis sp.', 'Lepocinclis salina', 'Lepocinclis ovum', 'Lepocinclis fusiformis']
-      },
-      {
-        genus: 'Menoidium',
-        phylum: 'Phylum Euglenophyta',
-        isCustom: true,
-        note: 'ยูกลีนอยด์ไม่มีสี (ใส/ขาวอมเทา) ลำตัวแบนโค้งงอคล้ายพระจันทร์เสี้ยวหรือกล้วยหอม ผนังแข็งคงรูป ส่วนหัวเรียวเป็นคอสั้นๆ',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1f2" rx="10"/><path d="M48,22 Q86,26 108,74 Q74,64 48,22 Z" fill="#ffe4e6" stroke="#9f1239" stroke-width="1.6"/><circle cx="66" cy="40" r="2.5" fill="#fda4af"/><circle cx="78" cy="52" r="2.5" fill="#fda4af"/><text x="80" y="92" font-size="9" text-anchor="middle" fill="#9f1239" font-weight="bold">ยูกลีนอยด์ใสไม่มีสี ทรงโค้งคล้ายพระจันทร์เสี้ยว</text></svg>`,
-        species: ['Menoidium sp.']
-      },
-      {
-        genus: 'Phacus',
-        phylum: 'Phylum Euglenophyta',
-        note: 'แบนแข็งเหมือนใบไม้ + จุดตาสีแดง: P. longicauda (หางยาวตรง) / P. pleuronectes (กลมป้อมหางสั้นงอ) / P. undulatus (ขอบหยักคลื่น) / P. acuminatus / P. circulatus / P. ranula',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1f2" rx="10"/><path d="M80,19 Q94,8 105,12" fill="none" stroke="#15803d" stroke-width="1.4"/><path d="M80,19 C103,21 107,53 83,64 L80,81 L77,64 C53,53 57,21 80,19 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.6"/><circle cx="73" cy="31" r="3" fill="#ef4444"/><text x="80" y="93" font-size="9" text-anchor="middle" fill="#9f1239" font-weight="bold">แบนแข็งคล้ายใบไม้ + หางแหลม + จุดตาแดง</text></svg>`,
-        species: ['Phacus sp.', 'Phacus longicauda', 'Phacus pleuronectes', 'Phacus acuminatus', 'Phacus circulatus', 'Phacus undulatus', 'Phacus ranula']
-      },
-      {
-        genus: 'Strombomonas',
-        phylum: 'Phylum Euglenophyta',
-        note: 'เซลล์สีเขียวอยู่ในปลอกแข็งสีน้ำตาลอ่อนทรงแจกัน คอปลอกยื่นยาวเป็นท่อเปิด ท้ายแหลม',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1f2" rx="10"/><path d="M74,17 L86,17 L87,28 C103,34 105,60 80,71 L80,79 L80,71 C55,60 57,34 73,28 Z" fill="#d97706" fill-opacity="0.35" stroke="#78350f" stroke-width="2"/><ellipse cx="80" cy="49" rx="14" ry="16" fill="#22c55e"/><text x="80" y="93" font-size="9" text-anchor="middle" fill="#9f1239" font-weight="bold">ปลอกสีน้ำตาลทรงแจกัน คอยื่นยาว ท้ายแหลม</text></svg>`,
-        species: ['Strombomonas sp.', 'Strombomonas fluviatilis']
-      },
-      {
-        genus: 'Trachelomonas',
-        phylum: 'Phylum Euglenophyta',
-        note: 'เซลล์สีเขียวอยู่ภายในปลอกแข็งทรงกลมหรือรีสีน้ำตาลแดง/ส้ม ผิวเรียบหรือมีหนาม ไม่มีคอยาว (คงรูปดีเยี่ยมหลังดองฟอร์มาลิน)',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1f2" rx="10"/><ellipse cx="80" cy="49" rx="22" ry="25" fill="#b45309" fill-opacity="0.45" stroke="#78350f" stroke-width="2.2"/><rect x="75" y="21" width="10" height="4" fill="#fef3c7" stroke="#78350f" stroke-width="1.4"/><ellipse cx="80" cy="51" rx="16" ry="18" fill="#22c55e"/><text x="80" y="93" font-size="9" text-anchor="middle" fill="#9f1239" font-weight="bold">ปลอกแข็งสีน้ำตาลแดงกลม/รี ไม่มีคอยาว</text></svg>`,
-        species: ['Trachelomonas sp.']
-      },
-
-      // --- PHYLUM DINOPHYTA ---
-      {
-        genus: 'Peridinium',
-        phylum: 'Phylum Dinophyta',
-        note: 'เซลล์ทรงกลมหรือห้าเหลี่ยมสีน้ำตาลทอง/น้ำตาลอมเขียว เปลือกเซลลูโลสแบ่งเป็นแผ่นเกราะ มีร่องคาดกลางลำตัวชัดเจน',
-        svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#faf5ff" rx="10"/><polygon points="80,18 112,42 104,74 56,74 48,42" fill="#c084fc" fill-opacity="0.35" stroke="#6b21a8" stroke-width="2"/><rect x="47" y="45" width="66" height="6" fill="#9333ea" stroke="#581c87" stroke-width="1.2"/><line x1="80" y1="18" x2="80" y2="45" stroke="#6b21a8" stroke-width="1.2"/><line x1="80" y1="51" x2="80" y2="74" stroke="#6b21a8" stroke-width="1.2"/><text x="80" y="92" font-size="9" text-anchor="middle" fill="#6b21a8" font-weight="bold">ทรงกลม/ห้าเหลี่ยมมีแผ่นเกราะ + ร่องคาดกลาง</text></svg>`,
-        species: ['Peridinium sp.']
-      }
-    ];
-
-    // ==================== 3. PRE-LOADED 238 COUNTS FOR "BEFORE" PERIOD ====================
-    const PRELOADED_BEFORE_COUNTS = {
-      'Anabaena sp.': [2, 0, 0, 0, 0],
-      'Geitlerinema sp.': [1, 0, 0, 0, 0],
-      'Merismopedia sp.': [0, 0, 0, 0, 1],
-      'Microcystis sp.': [0, 0, 0, 1, 2],
-      'Oscillatoria sp.': [0, 0, 0, 0, 1],
-      'Planktolyngbya limnetica': [3, 0, 0, 0, 0],
-      'Pseudanabaena sp.': [2, 0, 0, 0, 0],
-      'Anisonema sp.': [0, 0, 0, 0, 1],
-      'Euglena sp.': [2, 0, 0, 0, 7],
-      'Lepocinclis salina': [1, 0, 0, 0, 13],
-      'Lepocinclis sp.': [0, 0, 0, 0, 3],
-      'Menoidium sp.': [2, 0, 0, 0, 0],
-      'Phacus sp.': [0, 0, 0, 0, 5],
-      'Strombomonas sp.': [1, 0, 0, 0, 1],
-      'Trachelomonas sp.': [4, 0, 0, 0, 6],
-      'Actinastrum sp.': [1, 0, 0, 0, 0],
-      'Carteria sp.': [0, 0, 0, 0, 1],
-      'Chlorella sp.': [21, 0, 0, 0, 112],
-      'Coelastrum sp.': [0, 0, 0, 0, 2],
-      'Dimorphococcus sp.': [0, 0, 0, 0, 1],
-      'Eudorina sp.': [0, 0, 0, 0, 1],
-      'Pandorina sp.': [0, 0, 0, 0, 1],
-      'Quadricoccus sp.': [0, 0, 0, 0, 5],
-      'Scenedesmus acuminatus': [2, 0, 0, 0, 0],
-      'Scenedesmus sp.': [8, 0, 0, 0, 1],
-      'Tetraedron sp.': [2, 0, 0, 0, 0],
-      'Cosmarium sp.': [0, 0, 0, 0, 3],
-      'Cyclotella sp.': [1, 0, 0, 0, 2],
-      'Navicula sp.': [0, 0, 0, 0, 1],
-      'Nitzschia clausii': [0, 0, 0, 0, 6],
-      'Nitzschia sp.': [2, 0, 0, 0, 0],
-      'Synedra sp.': [2, 0, 0, 0, 0],
-      'Peridinium sp.': [3, 0, 0, 0, 1]
+    // ==================== 2. AUTOMATIC 2-LAYER SVG MORPHOTYPE ICON ENGINE ====================
+    const PHYLUM_THEMES = {
+      'Phylum Cyanobacteria': { bg: '#f0fdfa', fill: '#2dd4bf', fillAlt: '#99f6e4', stroke: '#0f766e', text: '#0f766e' },
+      'Phylum Euglenophyta': { bg: '#ecfdf5', fill: '#10b981', fillAlt: '#a7f3d0', stroke: '#065f46', text: '#065f46' },
+      'Phylum Chlorophyta': { bg: '#f7fee7', fill: '#65a30d', fillAlt: '#d9f99d', stroke: '#365314', text: '#365314' },
+      'Phylum Charophyta': { bg: '#f0fdf4', fill: '#16a34a', fillAlt: '#bbf7d0', stroke: '#14532d', text: '#14532d' },
+      'Phylum Bacillariophyta': { bg: '#fffbeb', fill: '#f59e0b', fillAlt: '#fde68a', stroke: '#92400e', text: '#92400e' },
+      'Phylum Dinophyta': { bg: '#faf5ff', fill: '#9333ea', fillAlt: '#e9d5ff', stroke: '#581c87', text: '#581c87' }
     };
 
-    function buildSeedRows(withPreloadedCounts) {
-      const rows = [];
-      BASE_CATALOG.forEach(card => {
-        card.species.forEach(taxonName => {
-          const initial = withPreloadedCounts && PRELOADED_BEFORE_COUNTS[taxonName]
-            ? [...PRELOADED_BEFORE_COUNTS[taxonName]]
-            : [0, 0, 0, 0, 0];
-          rows.push({
-            phylum: card.phylum,
-            genus: card.genus,
-            taxon: taxonName,
-            isCustom: Boolean(card.isCustom),
-            counts: initial
-          });
-        });
-      });
-      return rows;
+    // Layer 1: 45+ Freshwater Genera Morphotype Lookup
+    const GENUS_MORPHOTYPE_MAP = {
+      // Horned / Armored Dinoflagellates
+      ceratium: { type: 'ceratium', caption: 'ทรงมีเขา 3–4 แฉก + ร่องคาดกลาง' },
+      peridinium: { type: 'peridinium', caption: 'แผ่นเกราะห้าเหลี่ยม + ร่องคาดกลาง' },
+      gymnodinium: { type: 'peridinium', caption: 'ทรงรีมีร่องคาดกลางลำตัว' },
+
+      // Filaments (Cyanobacteria & Algae)
+      anabaena: { type: 'beaded-filament', caption: 'สายสร้อยลูกปัด + Heterocyst' },
+      dolichospermum: { type: 'beaded-filament', caption: 'สายสร้อยลูกปัด + Heterocyst' },
+      nostoc: { type: 'beaded-filament', caption: 'สายลูกปัดในเมือกใส' },
+      oscillatoria: { type: 'straight-filament', caption: 'สายตรงไม่มีกิ่ง ปลายทู่กลม' },
+      planktothrix: { type: 'straight-filament', caption: 'สายตรงไม่มีกิ่ง ปล้องสั้นถี่' },
+      lyngbya: { type: 'sheathed-filament', caption: 'เส้นสายในปลอกเมือกใส' },
+      planktolyngbya: { type: 'sheathed-filament', caption: 'สายเรียวเล็กในปลอกใสบาง' },
+      pseudanabaena: { type: 'constricted-filament', caption: 'สายสั้น รอยคอดระหว่างเซลล์ลึก' },
+      geitlerinema: { type: 'hooked-filament', caption: 'สายเรียวเล็ก ปลายโค้งงอ' },
+      spirulina: { type: 'spiral-filament', caption: 'เส้นสายบิดเป็นเกลียวสปริง' },
+      arthrospira: { type: 'spiral-filament', caption: 'เส้นสายบิดเกลียวสปริงมีปล้อง' },
+      cylindrospermopsis: { type: 'tapered-filament', caption: 'สายตรง/โค้ง ปลายเรียวแหลม' },
+      raphidiopsis: { type: 'tapered-filament', caption: 'สายตรง/โค้ง ปลายเรียวแหลม' },
+      spirogyra: { type: 'spirogyra-filament', caption: 'สายยาว คลอโรพลาสต์ริบบิ้นเกลียว' },
+      zygnema: { type: 'zygnema-filament', caption: 'สายยาว คลอโรพลาสต์รูปดาวคู่' },
+      ulothrix: { type: 'straight-filament', caption: 'เส้นสายเซลล์ทรงกระบอกเรียงต่อ' },
+
+      // Colonies
+      microcystis: { type: 'mucilage-colony', caption: 'เซลล์กลมจิ๋วอัดแน่นในก้อนวุ้น' },
+      aphanocapsa: { type: 'mucilage-colony', caption: 'เซลล์กลมเล็กกระจายในก้อนวุ้น' },
+      merismopedia: { type: 'grid-colony', caption: 'แผ่นตารางสี่เหลี่ยมเรียงเป็นแถว' },
+      crucigenia: { type: 'quad-colony', caption: 'กลุ่ม 4 เซลล์เรียงสี่เหลี่ยม' },
+      coelastrum: { type: 'hollow-sphere', caption: 'ลูกบอลกลวง 3 มิติเซลล์ชิดกัน' },
+      volvox: { type: 'volvox-sphere', caption: 'ทรงกลมใหญ่ มีโคโลนีลูกข้างใน' },
+      eudorina: { type: 'eudorina-sphere', caption: '16–32 เซลล์เรียงห่างในก้อนวุ้น' },
+      pandorina: { type: 'pandorina-sphere', caption: '8–16 เซลล์เบียดแน่นคล้ายน้อยหน่า' },
+      dictyosphaerium: { type: 'stalked-colony', caption: 'กลุ่ม 4 เซลล์เชื่อมด้วยก้านวุ้น' },
+      dimorphococcus: { type: 'heart-colony', caption: 'กลุ่ม 4 เซลล์ คู่นอกเว้ารูปไต' },
+      quadricoccus: { type: 'quad-colony', caption: '4 เซลล์รีเกาะขอบผนังเซลล์แม่' },
+      kirchneriella: { type: 'curved-colony', caption: 'กลุ่มเซลล์โค้งงอในก้อนวุ้นใส' },
+      oocystis: { type: 'oocystis-colony', caption: '2–8 เซลล์รีในเยื่อหุ้มเซลล์แม่' },
+
+      // Spined / Star / Disc Chlorophyta
+      scenedesmus: { type: 'scenedesmus-row', caption: 'เรียงแถว 2–8 เซลล์ (มีหนาม/โค้ง)' },
+      desmodesmus: { type: 'scenedesmus-row', caption: 'เรียงแถว 2–8 เซลล์ มีหนามที่มุม' },
+      pediastrum: { type: 'pediastrum-star', caption: 'แผ่นแบนวงกลม ขอบนอกมีแฉก' },
+      actinastrum: { type: 'radiate-star', caption: 'แฉก 3 มิติพุ่งออกจากศูนย์กลาง' },
+      ankistrodesmus: { type: 'needle-bundle', caption: 'เซลล์เข็มเรียวรวมกันเป็นกระจุก' },
+      monoraphidium: { type: 'crescent-simple', caption: 'เซลล์เดี่ยวเรียวยาวโค้งปลายแหลม' },
+      tetraedron: { type: 'tetraedron-poly', caption: 'เซลล์แบนสี่เหลี่ยมมุมมนขอบเว้า' },
+      staurastrum: { type: 'staurastrum-star', caption: 'เดสมิดส์มีแฉกยื่น 2 ซีกสมมาตร' },
+
+      // Spheres / Flagellates
+      chlorella: { type: 'cup-sphere', caption: 'เซลล์กลมเล็ก คลอโรพลาสต์รูปถ้วย' },
+      golenkinia: { type: 'spined-sphere', caption: 'เซลล์กลมมีหนามยาวแผ่รอบทิศ' },
+      micractinium: { type: 'spined-sphere', caption: 'กลุ่มเซลล์กลมมีหนามยาวรอบด้าน' },
+      carteria: { type: 'flagellate-4', caption: 'เซลล์กลม/รี + แฟลกเจลลา 4 เส้น' },
+      chlamydomonas: { type: 'flagellate-4', caption: 'เซลล์รี + แฟลกเจลลา 2 เส้น' },
+
+      // Desmids (Charophyta)
+      closterium: { type: 'closterium-crescent', caption: 'พระจันทร์เสี้ยว + ช่องใสที่ปลาย' },
+      cosmarium: { type: 'cosmarium-bilobed', caption: 'คอดลึกตรงกลาง แบ่ง 2 ซีกสมมาตร' },
+      euastrum: { type: 'cosmarium-bilobed', caption: 'เดสมิดส์ 2 ซีก ขอบหยักเว้า' },
+      gonatozygon: { type: 'cylindrical-rod', caption: 'ทรงกระบอกยาวตรง ปลายตัด' },
+      penium: { type: 'cylindrical-rod', caption: 'ทรงกระบอกปลายมน กลางคอดตื้น' },
+
+      // Euglenophyta
+      euglena: { type: 'euglena-spindle', caption: 'ทรงกระสวยสีเขียว + จุดตาสีแดง' },
+      anisonema: { type: 'colorless-flagellate', caption: 'ยูกลีนอยด์ใสไม่มีสี + แส้ลากหลัง' },
+      menoidium: { type: 'colorless-crescent', caption: 'ยูกลีนอยด์ใสทรงโค้งคล้ายกล้วย' },
+      phacus: { type: 'phacus-leaf', caption: 'แบนแข็งคล้ายใบไม้ + ติ่งหางแหลม' },
+      lepocinclis: { type: 'lepocinclis-ovoid', caption: 'ทรงไข่/รีผนังแข็ง + จุดตาแดง' },
+      trachelomonas: { type: 'trachelomonas-lorica', caption: 'ปลอกแข็งกลม/รีสีน้ำตาลแดง' },
+      strombomonas: { type: 'strombomonas-vase', caption: 'ปลอกทรงแจกัน คอยื่นยาว ท้ายแหลม' },
+
+      // Diatoms (Bacillariophyta)
+      cyclotella: { type: 'centric-disc', caption: 'ทรงกลมแบน ขีดรัศมีรอบวงนอก' },
+      stephanodiscus: { type: 'centric-disc', caption: 'ทรงกลมแบน มีหนามเล็กที่ขอบวง' },
+      aulacoseira: { type: 'diatom-chain', caption: 'สายโซ่ทรงกระบอกต่อกันเป็นปล้อง' },
+      melosira: { type: 'diatom-chain', caption: 'สายโซ่ทรงกระบอกต่อกันเป็นปล้อง' },
+      navicula: { type: 'navicula-boat', caption: 'ทรงเรือสมมาตร มีร่องกลางเซลล์' },
+      pinnularia: { type: 'pinnularia-boat', caption: 'ทรงเรือปลายมน ขีดขวางหยาบชัด' },
+      synedra: { type: 'synedra-needle', caption: 'ทรงเข็มยาวตรงมาก สีน้ำตาลทอง' },
+      ulnaria: { type: 'synedra-needle', caption: 'ทรงเข็มยาวตรงมาก สีน้ำตาลทอง' },
+      nitzschia: { type: 'nitzschia-needle', caption: 'ทรงเข็ม/กระสวย จุดเรียงชิดขอบ' },
+      cymbella: { type: 'cymbella-boat', caption: 'รูปเสี้ยวส้ม/เรืออสมมาตร' },
+      gyrosigma: { type: 'gyrosigma-s', caption: 'ทรงตัว S เรียวยาว สีน้ำตาลทอง' },
+      surirella: { type: 'surirella-oval', caption: 'ทรงไข่/รีขนาดใหญ่ ขอบมีซี่ร่อง' },
+      urosolenia: { type: 'urosolenia-spine', caption: 'ทรงกระบอกใส ปลายหนามเข็มยาว' }
+    };
+
+    // Layer 2: Phylum Fallback Morphotype
+    const PHYLUM_FALLBACK_MAP = {
+      'Phylum Cyanobacteria': { type: 'straight-filament', caption: 'เส้นสาย/กลุ่มเซลล์สีเขียวแกมน้ำเงิน' },
+      'Phylum Euglenophyta': { type: 'euglena-spindle', caption: 'ยูกลีนอยด์ทรงกระสวย/ใบไม้' },
+      'Phylum Chlorophyta': { type: 'cup-sphere', caption: 'สาหร่ายสีเขียวเซลล์เดี่ยว/โคโลนี' },
+      'Phylum Charophyta': { type: 'cosmarium-bilobed', caption: 'เดสมิดส์สมมาตร 2 ซีก/สายเขียว' },
+      'Phylum Bacillariophyta': { type: 'navicula-boat', caption: 'ไดอะตอมผนังซิลิกาสีน้ำตาลทอง' },
+      'Phylum Dinophyta': { type: 'peridinium', caption: 'ไดโนแฟลกเจลเลตมีร่องคาดกลาง' }
+    };
+
+    function getMorphotypeInfo(genus, phylum) {
+      const cleanGenus = String(genus || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+      if (GENUS_MORPHOTYPE_MAP[cleanGenus]) {
+        return GENUS_MORPHOTYPE_MAP[cleanGenus];
+      }
+      return PHYLUM_FALLBACK_MAP[phylum] || PHYLUM_FALLBACK_MAP['Phylum Chlorophyta'];
     }
 
-    // ==================== 4. APP STATE & WRITE QUEUE ====================
+    function renderMorphotypeSVG(genus, phylum) {
+      const theme = PHYLUM_THEMES[phylum] || PHYLUM_THEMES['Phylum Chlorophyta'];
+      const morph = getMorphotypeInfo(genus, phylum);
+      let shapeSvg = '';
+
+      switch (morph.type) {
+        case 'ceratium':
+          shapeSvg = `
+            <path d="M80,10 L84,36 L116,66 L90,54 L80,74 L70,54 L44,66 L76,36 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.6"/>
+            <rect x="65" y="43" width="30" height="4.5" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.1"/>
+          `;
+          break;
+        case 'peridinium':
+          shapeSvg = `
+            <polygon points="80,15 111,39 103,71 57,71 49,39" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.8"/>
+            <rect x="48" y="42" width="64" height="6" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <line x1="80" y1="15" x2="80" y2="42" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <line x1="80" y1="48" x2="80" y2="71" stroke="${theme.stroke}" stroke-width="1.2"/>
+          `;
+          break;
+        case 'beaded-filament':
+          shapeSvg = `
+            ${[24,35,46,57,68,92,103,114,125,136].map((cx, i) => `<circle cx="${cx}" cy="${45 + Math.sin(i)*5}" r="4.8" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.3"/>`).join('')}
+            <circle cx="80" cy="45" r="6.2" fill="#fef08a" stroke="${theme.stroke}" stroke-width="1.6"/>
+          `;
+          break;
+        case 'straight-filament':
+          shapeSvg = `
+            <g transform="rotate(-7 80 45)">
+              <rect x="20" y="39" width="120" height="12" rx="6" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.5"/>
+              ${Array.from({length: 13}, (_, i) => `<line x1="${30 + i*8}" y1="39" x2="${30 + i*8}" y2="51" stroke="${theme.stroke}" stroke-width="1"/>`).join('')}
+            </g>
+          `;
+          break;
+        case 'sheathed-filament':
+          shapeSvg = `
+            <rect x="18" y="39" width="124" height="12" rx="6" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-dasharray="3,2" stroke-width="1.2"/>
+            <line x1="28" y1="45" x2="132" y2="45" stroke="${theme.stroke}" stroke-width="3.6" stroke-linecap="round"/>
+          `;
+          break;
+        case 'constricted-filament':
+          shapeSvg = `
+            ${[24,44,64,84,104,124].map(x => `<rect x="${x}" y="40" width="16" height="10" rx="4" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.3"/>`).join('')}
+          `;
+          break;
+        case 'hooked-filament':
+          shapeSvg = `
+            <path d="M22,50 L122,42 Q136,41 140,51" fill="none" stroke="${theme.stroke}" stroke-width="3.5" stroke-linecap="round"/>
+          `;
+          break;
+        case 'spiral-filament':
+          shapeSvg = `
+            <path d="M22,45 C30,25 38,25 46,45 C54,65 62,65 70,45 C78,25 86,25 94,45 C102,65 110,65 118,45 C126,25 134,25 140,45" fill="none" stroke="${theme.stroke}" stroke-width="4.2" stroke-linecap="round"/>
+          `;
+          break;
+        case 'tapered-filament':
+          shapeSvg = `
+            <g transform="rotate(-8 80 45)">
+              <path d="M18,45 L30,40 L130,40 L142,45 L130,50 L30,50 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.4"/>
+              <polygon points="18,45 30,40 30,50" fill="#fef08a" stroke="${theme.stroke}" stroke-width="1.2"/>
+              <polygon points="142,45 130,40 130,50" fill="#fef08a" stroke="${theme.stroke}" stroke-width="1.2"/>
+            </g>
+          `;
+          break;
+        case 'spirogyra-filament':
+          shapeSvg = `
+            <rect x="18" y="32" width="124" height="26" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.5"/>
+            <line x1="60" y1="32" x2="60" y2="58" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <line x1="100" y1="32" x2="100" y2="58" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <path d="M20,38 Q30,54 40,38 T60,38 T80,38 T100,38 T120,38 T140,38" fill="none" stroke="${theme.fill}" stroke-width="3"/>
+          `;
+          break;
+        case 'zygnema-filament':
+          shapeSvg = `
+            <rect x="18" y="32" width="124" height="26" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.5"/>
+            <line x1="60" y1="32" x2="60" y2="58" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <line x1="100" y1="32" x2="100" y2="58" stroke="${theme.stroke}" stroke-width="1.4"/>
+            ${[32,48,72,88,112,128].map(cx => `<circle cx="${cx}" cy="45" r="5" fill="${theme.fill}"/>`).join('')}
+          `;
+          break;
+        case 'mucilage-colony':
+          shapeSvg = `
+            <path d="M44,28 Q68,14 96,22 Q122,26 116,52 Q112,74 82,70 Q48,72 40,50 Z" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-dasharray="3,2" stroke-width="1.4"/>
+            ${[[56,37],[64,33],[72,38],[80,32],[88,35],[96,33],[102,39],[54,45],[62,43],[70,46],[78,42],[86,44],[94,42],[102,46],[58,53],[66,51],[74,54],[82,50],[90,53],[98,51],[64,60],[72,59],[80,61],[88,58]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.7" fill="${theme.stroke}"/>`).join('')}
+          `;
+          break;
+        case 'grid-colony':
+          shapeSvg = `
+            <rect x="46" y="15" width="68" height="58" rx="7" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.4"/>
+            ${[57,72,88,103].map(x => [26,39,52,65].map(y => `<circle cx="${x}" cy="${y}" r="4.2" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1"/>`).join('')).join('')}
+          `;
+          break;
+        case 'quad-colony':
+          shapeSvg = `
+            <circle cx="80" cy="45" r="30" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-dasharray="3,2" stroke-width="1.3"/>
+            <ellipse cx="67" cy="35" rx="6" ry="8" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.3"/>
+            <ellipse cx="93" cy="35" rx="6" ry="8" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.3"/>
+            <ellipse cx="67" cy="55" rx="6" ry="8" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.3"/>
+            <ellipse cx="93" cy="55" rx="6" ry="8" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.3"/>
+          `;
+          break;
+        case 'hollow-sphere':
+          shapeSvg = `
+            <g transform="translate(80,45)">
+              ${[0,60,120,180,240,300].map(deg => {
+                const r = deg * Math.PI / 180;
+                return `<circle cx="${19*Math.cos(r)}" cy="${19*Math.sin(r)}" r="8.5" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.4"/>`;
+              }).join('')}
+              <circle cx="0" cy="-8" r="8.5" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.4"/>
+              <circle cx="-7" cy="6" r="8.5" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.4"/>
+              <circle cx="7" cy="6" r="8.5" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.4"/>
+            </g>
+          `;
+          break;
+        case 'volvox-sphere':
+          shapeSvg = `
+            <circle cx="80" cy="45" r="32" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.8"/>
+            <circle cx="80" cy="45" r="28" fill="none" stroke="${theme.fill}" stroke-dasharray="2,3" stroke-width="2"/>
+            <circle cx="71" cy="39" r="8.5" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <circle cx="91" cy="51" r="7" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+          `;
+          break;
+        case 'eudorina-sphere':
+          shapeSvg = `
+            <circle cx="80" cy="45" r="31" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.5"/>
+            ${[[80,21],[62,28],[98,28],[55,45],[71,39],[89,39],[105,45],[62,62],[80,54],[98,62],[80,69]].map(([cx,cy]) => `<circle cx="${cx}" cy="${cy}" r="4.2" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1"/>`).join('')}
+          `;
+          break;
+        case 'pandorina-sphere':
+          shapeSvg = `
+            <circle cx="80" cy="45" r="29" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <g transform="translate(80,45)">
+              ${[0,45,90,135,180,225,270,315].map(deg => `<path d="M0,0 L-8,-18 A19,19 0 0,1 8,-18 Z" transform="rotate(${deg})" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>`).join('')}
+            </g>
+          `;
+          break;
+        case 'stalked-colony':
+          shapeSvg = `
+            <circle cx="80" cy="45" r="32" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-dasharray="3,2" stroke-width="1.3"/>
+            <g stroke="${theme.stroke}" stroke-width="1.3"><line x1="80" y1="45" x2="63" y2="31"/><line x1="80" y1="45" x2="97" y2="31"/><line x1="80" y1="45" x2="63" y2="59"/><line x1="80" y1="45" x2="97" y2="59"/></g>
+            ${[[58,27],[68,27],[58,36],[68,36],[92,27],[102,27],[92,36],[102,36],[58,54],[68,54],[58,63],[68,63],[92,54],[102,54],[92,63],[102,63]].map(([cx,cy]) => `<circle cx="${cx}" cy="${cy}" r="3.8" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1"/>`).join('')}
+          `;
+          break;
+        case 'heart-colony':
+          shapeSvg = `
+            <path d="M55,48 Q80,32 105,48" fill="none" stroke="${theme.stroke}" stroke-width="1.5"/>
+            <ellipse cx="73" cy="45" rx="5" ry="9" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <ellipse cx="87" cy="45" rx="5" ry="9" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <path d="M58,38 C48,38 48,56 58,56 C63,56 64,47 58,38 Z" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <path d="M102,38 C112,38 112,56 102,56 C97,56 96,47 102,38 Z" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.2"/>
+          `;
+          break;
+        case 'curved-colony':
+        case 'oocystis-colony':
+          shapeSvg = `
+            <ellipse cx="80" cy="45" rx="34" ry="24" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.5"/>
+            <ellipse cx="66" cy="39" rx="9" ry="5" transform="rotate(-15 66 39)" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <ellipse cx="94" cy="39" rx="9" ry="5" transform="rotate(15 94 39)" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <ellipse cx="66" cy="52" rx="9" ry="5" transform="rotate(15 66 52)" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            <ellipse cx="94" cy="52" rx="9" ry="5" transform="rotate(-15 94 52)" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+          `;
+          break;
+        case 'scenedesmus-row':
+          shapeSvg = `
+            <path d="M56,28 Q40,18 34,12 M56,62 Q40,72 34,78 M104,28 Q120,18 126,12 M104,62 Q120,72 126,78" fill="none" stroke="${theme.stroke}" stroke-width="1.5"/>
+            ${[56,72,88,104].map(cx => `<rect x="${cx-7}" y="27" width="14" height="36" rx="7" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.4"/>`).join('')}
+          `;
+          break;
+        case 'pediastrum-star':
+          shapeSvg = `
+            <g transform="translate(80,45)">
+              <polygon points="0,-10 8,-5 8,5 0,10 -8,5 -8,-5" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>
+              ${[0,60,120,180,240,300].map(deg => `<g transform="rotate(${deg})"><polygon points="-8,-10 8,-10 12,-21 5,-17 0,-23 -5,-17 -12,-21" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/></g>`).join('')}
+            </g>
+          `;
+          break;
+        case 'radiate-star':
+          shapeSvg = `
+            <g transform="translate(80,45)">
+              ${[0,45,90,135,180,225,270,315].map(deg => `<g transform="rotate(${deg})"><ellipse cx="20" cy="0" rx="16" ry="3" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/></g>`).join('')}
+              <circle cx="0" cy="0" r="3.5" fill="${theme.stroke}"/>
+            </g>
+          `;
+          break;
+        case 'needle-bundle':
+          shapeSvg = `
+            <g transform="translate(80,45)">
+              ${[-28,-12,5,22].map(deg => `<path d="M-32,2 Q0,-6 32,2 Q0,-1 -32,2 Z" transform="rotate(${deg})" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.2"/>`).join('')}
+            </g>
+          `;
+          break;
+        case 'crescent-simple':
+          shapeSvg = `
+            <path d="M32,60 Q80,14 128,60 Q80,30 32,60 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.5"/>
+          `;
+          break;
+        case 'tetraedron-poly':
+        case 'staurastrum-star':
+          shapeSvg = `
+            <path d="M52,22 Q80,30 108,22 Q100,45 108,68 Q80,60 52,68 Q60,45 52,22 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.6"/>
+          `;
+          break;
+        case 'cup-sphere':
+          shapeSvg = `
+            <circle cx="65" cy="45" r="15" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.7"/>
+            <path d="M52,43 A13,13 0 1,0 78,43 L73,43 A8,8 0 1,1 57,43 Z" fill="${theme.fill}"/>
+            <circle cx="103" cy="51" r="11" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.5"/>
+            <path d="M94,49 A9,9 0 1,0 112,49 L108,49 A5,5 0 1,1 98,49 Z" fill="${theme.fill}"/>
+          `;
+          break;
+        case 'spined-sphere':
+          shapeSvg = `
+            <g transform="translate(80,45)">
+              ${Array.from({length: 12}, (_, i) => {
+                const r = (i * 30) * Math.PI / 180;
+                return `<line x1="${15*Math.cos(r)}" y1="${15*Math.sin(r)}" x2="${31*Math.cos(r)}" y2="${31*Math.sin(r)}" stroke="${theme.stroke}" stroke-width="1.2"/>`;
+              }).join('')}
+              <circle cx="0" cy="0" r="15" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.6"/>
+            </g>
+          `;
+          break;
+        case 'flagellate-4':
+          shapeSvg = `
+            <path d="M77,26 Q62,11 48,14 M79,26 Q70,9 60,7 M81,26 Q90,9 100,7 M83,26 Q98,11 112,14" fill="none" stroke="${theme.stroke}" stroke-width="1.3"/>
+            <ellipse cx="80" cy="49" rx="17" ry="21" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.7"/>
+            <path d="M65,46 A15,17 0 1,0 95,46 L89,46 A9,11 0 1,1 71,46 Z" fill="${theme.fill}"/>
+          `;
+          break;
+        case 'closterium-crescent':
+          shapeSvg = `
+            <path d="M22,60 Q80,8 138,60 Q80,32 22,60 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.5"/>
+            <rect x="76" y="22" width="8" height="15" fill="${theme.fillAlt}"/>
+            <circle cx="31" cy="54" r="3.2" fill="${theme.fillAlt}"/><circle cx="129" cy="54" r="3.2" fill="${theme.fillAlt}"/>
+          `;
+          break;
+        case 'cosmarium-bilobed':
+          shapeSvg = `
+            <path d="M80,42 C65,22 44,26 44,45 C44,64 65,68 80,48 C95,68 116,64 116,45 C116,26 95,22 80,42 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.7"/>
+            <circle cx="62" cy="45" r="4.5" fill="${theme.fillAlt}"/><circle cx="98" cy="45" r="4.5" fill="${theme.fillAlt}"/>
+          `;
+          break;
+        case 'cylindrical-rod':
+          shapeSvg = `
+            <rect x="38" y="33" width="84" height="24" rx="10" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.6"/>
+            <line x1="80" y1="33" x2="80" y2="57" stroke="${theme.fillAlt}" stroke-width="2.5"/>
+          `;
+          break;
+        case 'euglena-spindle':
+          shapeSvg = `
+            <path d="M22,45 Q36,32 50,45" fill="none" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <path d="M50,45 C62,30 105,34 132,45 C105,56 62,60 50,45 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.6"/>
+            <circle cx="59" cy="42" r="3" fill="#ef4444"/>
+          `;
+          break;
+        case 'colorless-flagellate':
+          shapeSvg = `
+            <path d="M80,20 Q94,9 106,13 M78,22 C65,42 62,66 52,78" fill="none" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <ellipse cx="80" cy="45" rx="16" ry="22" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.6"/>
+            <line x1="80" y1="24" x2="80" y2="66" stroke="${theme.stroke}" stroke-dasharray="2,2" stroke-width="1.2"/>
+          `;
+          break;
+        case 'colorless-crescent':
+          shapeSvg = `
+            <path d="M48,20 Q86,24 108,68 Q74,58 48,20 Z" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.6"/>
+            <circle cx="66" cy="37" r="2.5" fill="${theme.fill}"/><circle cx="78" cy="49" r="2.5" fill="${theme.fill}"/>
+          `;
+          break;
+        case 'phacus-leaf':
+          shapeSvg = `
+            <path d="M80,17 Q94,7 105,11" fill="none" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <path d="M80,17 C103,19 107,50 83,61 L80,76 L77,61 C53,50 57,19 80,17 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.6"/>
+            <circle cx="73" cy="29" r="3" fill="#ef4444"/>
+          `;
+          break;
+        case 'lepocinclis-ovoid':
+          shapeSvg = `
+            <ellipse cx="80" cy="45" rx="20" ry="23" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.7"/>
+            <circle cx="73" cy="32" r="3" fill="#ef4444"/>
+            <polygon points="77,68 83,68 80,74" fill="${theme.stroke}"/>
+          `;
+          break;
+        case 'trachelomonas-lorica':
+          shapeSvg = `
+            <ellipse cx="80" cy="46" rx="21" ry="23" fill="#b45309" fill-opacity="0.45" stroke="#78350f" stroke-width="2"/>
+            <rect x="75" y="19" width="10" height="4" fill="#fef3c7" stroke="#78350f" stroke-width="1.3"/>
+            <ellipse cx="80" cy="47" rx="15" ry="17" fill="${theme.fill}"/>
+          `;
+          break;
+        case 'strombomonas-vase':
+          shapeSvg = `
+            <path d="M74,15 L86,15 L87,26 C103,32 105,57 80,67 L80,75 L80,67 C55,57 57,32 73,26 Z" fill="#d97706" fill-opacity="0.35" stroke="#78350f" stroke-width="1.8"/>
+            <ellipse cx="80" cy="46" rx="13" ry="15" fill="${theme.fill}"/>
+          `;
+          break;
+        case 'centric-disc':
+          shapeSvg = `
+            <circle cx="80" cy="45" r="30" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="2"/>
+            <circle cx="80" cy="45" r="17" fill="${theme.bg}" stroke="${theme.stroke}" stroke-width="1.2"/>
+            ${Array.from({length: 20}, (_, i) => {
+              const rad = (i * 18) * Math.PI / 180;
+              return `<line x1="${80 + 18*Math.cos(rad)}" y1="${45 + 18*Math.sin(rad)}" x2="${80 + 29*Math.cos(rad)}" y2="${45 + 29*Math.sin(rad)}" stroke="${theme.stroke}" stroke-width="1.3"/>`;
+            }).join('')}
+          `;
+          break;
+        case 'diatom-chain':
+          shapeSvg = `
+            ${[22,52,82,112].map(x => `
+              <rect x="${x}" y="32" width="26" height="25" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.6"/>
+              <rect x="${x+4}" y="37" width="18" height="15" fill="${theme.fill}" fill-opacity="0.55"/>
+            `).join('')}
+          `;
+          break;
+        case 'navicula-boat':
+        case 'pinnularia-boat':
+          shapeSvg = `
+            <path d="M22,45 Q80,24 138,45 Q80,66 22,45 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.7"/>
+            <line x1="28" y1="45" x2="132" y2="45" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <circle cx="80" cy="45" r="2.5" fill="${theme.stroke}"/>
+          `;
+          break;
+        case 'synedra-needle':
+          shapeSvg = `
+            <rect x="14" y="42" width="132" height="6" rx="3" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.4"/>
+            <line x1="18" y1="45" x2="142" y2="45" stroke="${theme.stroke}" stroke-dasharray="1,3" stroke-width="1.4"/>
+          `;
+          break;
+        case 'nitzschia-needle':
+          shapeSvg = `
+            <path d="M20,45 Q80,32 140,45 Q80,58 20,45 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.6"/>
+            <path d="M26,43 Q80,34 134,43" fill="none" stroke="${theme.stroke}" stroke-dasharray="2,2" stroke-width="1.5"/>
+          `;
+          break;
+        case 'cymbella-boat':
+          shapeSvg = `
+            <path d="M24,51 Q80,14 136,51 Q80,61 24,51 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.7"/>
+            <path d="M28,50 Q80,36 132,50" fill="none" stroke="${theme.stroke}" stroke-width="1.4"/>
+          `;
+          break;
+        case 'gyrosigma-s':
+          shapeSvg = `
+            <path d="M24,64 C52,64 58,26 80,26 C102,26 108,64 136,26 C116,26 108,64 80,64 C52,64 44,26 24,64 Z" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="1.6"/>
+          `;
+          break;
+        case 'surirella-oval':
+          shapeSvg = `
+            <ellipse cx="80" cy="45" rx="33" ry="22" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.8"/>
+            <ellipse cx="80" cy="45" rx="18" ry="11" fill="${theme.bg}" stroke="${theme.stroke}" stroke-dasharray="2,2" stroke-width="1.2"/>
+          `;
+          break;
+        case 'urosolenia-spine':
+        default:
+          shapeSvg = `
+            <line x1="14" y1="39" x2="38" y2="39" stroke="${theme.stroke}" stroke-width="1.3"/>
+            <line x1="122" y1="51" x2="146" y2="51" stroke="${theme.stroke}" stroke-width="1.3"/>
+            <polygon points="38,39 54,38 106,38 122,51 106,52 54,52" fill="${theme.fillAlt}" stroke="${theme.stroke}" stroke-width="1.5"/>
+          `;
+          break;
+      }
+
+      return `
+        <div class="w-full h-full flex flex-col justify-between rounded-xl overflow-hidden border border-slate-200/80" style="background-color:${theme.bg};">
+          <div class="svg-box flex-1 min-h-0">
+            <svg viewBox="0 0 160 82" preserveAspectRatio="xMidYMid meet">${shapeSvg}</svg>
+          </div>
+          <div class="px-2 pb-1.5 text-center w-full overflow-hidden">
+            <p class="text-[10px] font-bold truncate" style="color:${theme.text};" title="${escapeAttr(morph.caption)}">${escapeHtml(morph.caption)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 3. BUILT-IN CATALOG & EXACT 238 BASELINE COUNTS ====================
+    const GENUS_DESCRIPTIONS = {
+      Anabaena: 'เส้นสายประกอบด้วยเซลล์กลมหรือถังเบียร์เรียงคล้ายสร้อยลูกปัด มีเซลล์พิเศษผนังหนาใส (Heterocyst) แทรกกลางสาย',
+      Cylindrospermopsis: 'เส้นสายเดี่ยวตรงหรือโค้งเล็กน้อย ปลายสายเรียวแหลม มักพบ Heterocyst รูปหยดน้ำที่ปลายสุดของสาย',
+      Geitlerinema: 'เส้นสายเล็กตรง ไม่มีปลอกหุ้ม ปลายเรียว',
+      Merismopedia: 'เซลล์กลมขนาดเล็กสีเขียวแกมน้ำเงิน เรียงตัวเป็นระเบียบในระนาบเดียวกันเป็นแผ่นตารางสี่เหลี่ยมในวุ้นใส',
+      Microcystis: 'กลุ่มเซลล์กลมจิ๋ว (3–7 µm) อัดแน่นรวมกันเป็นก้อนวุ้นใสขนาดใหญ่ (>22 µm) รูปร่างก้อนไม่แน่นอน',
+      Oscillatoria: 'เส้นสายยาวตรงไม่แตกแขนง ไม่มีปลอกเมือกหนา ปลายสายทู่กลม เห็นปล้องเซลล์สั้นถี่ชัดเจน',
+      Planktolyngbya: 'เส้นสายเดี่ยวเรียวเล็ก มีปลอกใสบางหุ้ม',
+      Pseudanabaena: 'เส้นสายสั้น รอยคอดระหว่างเซลล์ลึกชัดเจน',
+      Spirulina: 'เส้นสายสีเขียวแกมน้ำเงินบิดเป็นเกลียวสปริงสม่ำเสมอตลอดทั้งสาย',
+      Anisonema: 'ยูกลีนอยด์ไม่มีสี รูปไข่แบน มีแฟลกเจลลา 2 เส้น',
+      Euglena: 'เซลล์สีเขียวสด ทรงกระสวยยาว ไม่มีผนังแข็งจึงยืดหดบิดเปลี่ยนรูปได้ มีจุดตาสีแดงที่ส่วนหัว',
+      Lepocinclis: 'เซลล์สีเขียวผนังแข็งคงรูป มีจุดตาสีแดง ไม่มีปลอก (L. salina ทรงรีใหญ่ไม่มีติ่ง / L. ovum ทรงไข่มีติ่งสั้น / L. fusiformis กระสวยป้อม)',
+      Menoidium: 'ยูกลีนอยด์ไม่มีสี ทรงโค้งคล้ายกล้วยหอม ผนังแข็ง',
+      Phacus: 'ลำตัวแบนแข็งคล้ายใบไม้หรือเหรียญ + จุดตาสีแดง + ติ่งหางแหลม (P. longicauda หางยาวตรง / P. pleuronectes หางสั้นงอ / P. undulatus ขอบหยักคลื่น)',
+      Strombomonas: 'เซลล์สีเขียวอยู่ในปลอกแข็งสีน้ำตาลอ่อนทรงแจกัน คอปลอกยื่นยาวเป็นท่อเปิด ท้ายแหลม',
+      Trachelomonas: 'เซลล์สีเขียวอยู่ภายในปลอกแข็งทรงกลมหรือรีสีน้ำตาลแดง/ส้ม ผิวเรียบหรือมีหนาม ไม่มีคอยาว',
+      Actinastrum: 'โคโลนี 4–16 เซลล์ ทรงกระสวยเรียวยาวพุ่งออกจากจุดศูนย์กลางเป็นแฉกรัศมี 3 มิติคล้ายดาว',
+      Carteria: 'เซลล์เดี่ยวทรงกลมหรือรี สีเขียวสด คลอโรพลาสต์รูปถ้วย มีเส้นแส้ 4 เส้น',
+      Chlorella: 'เซลล์กลมเดี่ยวขนาดเล็ก สีเขียวสด คลอโรพลาสต์รูปถ้วย',
+      Coelastrum: 'โคโลนีทรงกลมกลวง 3 มิติ (คล้ายลูกฟุตบอล) ประกอบด้วยเซลล์กลมหรือหกเหลี่ยม 8–32 เซลล์ เชื่อมติดกันแน่น',
+      Crucigenia: 'โคโลนีแบน 4 เซลล์ทรงสี่เหลี่ยมมุมมนหรือสามเหลี่ยม เรียงชิดกันเป็นแผ่นสี่เหลี่ยมจัตุรัส',
+      Dictyosphaerium: 'เซลล์รูปรีหรือกลมเกาะกันเป็นกลุ่มย่อยละ 4 เซลล์ เชื่อมด้วยเส้นก้านวุ้นใสแตกแขนงเป็นคู่',
+      Dimorphococcus: 'โคโลนีกลุ่มละ 4 เซลล์ รูปหัวใจ/ไต เชื่อมด้วยเส้นใยเมือก',
+      Eudorina: 'โคโลนีทรงกลม/รี 16–32 เซลล์ เรียงตัวห่างกันเป็นระเบียบในก้อนวุ้นใส',
+      Golenkinia: 'เซลล์เดี่ยวทรงกลมสีเขียวสด มีหนามเรียวแหลมยาวแผ่ออกรอบเซลล์ทุกทิศทาง',
+      Kirchneriella: 'กลุ่มเซลล์โค้งงอคล้ายพระจันทร์เสี้ยวหรือเกือกม้า อยู่รวมกันในก้อนวุ้นใส',
+      Micractinium: 'กลุ่มเซลล์กลมสีเขียวเกาะรวมกันเป็นกระจุก มีหนามยาวเรียวพุ่งออกด้านนอกรอบโคโลนี',
+      Oocystis: 'เซลล์รูปรี 2–8 เซลล์ ล้อมรอบอยู่ภายในเยื่อหุ้มเซลล์แม่ใสที่ขยายพองออก',
+      Pandorina: 'โคโลนีทรงกลม 8–16 เซลล์ เบียดชิดอัดแน่นตรงกลางก้อนวุ้นจนเซลล์เป็นทรงเหลี่ยมคล้ายผลน้อยหน่า',
+      Pediastrum: 'โคโลนีแผ่นแบนวงกลมชั้นเดียวคล้ายดาว (P. duplex มีรูโปร่งข้างใน / P. simplex เซลล์ชิดแน่นขอบนอกแฉกเดี่ยว)',
+      Quadricoccus: 'เซลล์ทรงรี 4 เซลล์ เกาะติดอยู่ที่ขอบของซากผนังเซลล์แม่รูปถ้วยใสภายในก้อนวุ้น',
+      Scenedesmus: 'เรียงแถว 2–8 เซลล์: S. quadricauda (มีหนาม 4 มุม) / S. protuberans (เซลล์ริมปลายยื่นโค้ง) / S. acuminatus (โค้งพระจันทร์เสี้ยว) / S. javanensis (ซิกแซก)',
+      Tetraedron: 'เซลล์เดี่ยวแบนทรงสี่เหลี่ยมหรือหลายเหลี่ยมมุมมน ขอบเว้าเข้าเล็กน้อย',
+      Volvox: 'โคโลนีทรงกลมขนาดใหญ่มาก (350–500 µm) เซลล์เล็กนับร้อยพันเรียงที่ผิว มักมีก้อนโคโลนีลูกอยู่ข้างใน',
+      Closterium: 'พระจันทร์เสี้ยวมีแถบใสตรงกลางและช่องใสที่ปลาย 2 ข้าง (C. moniliferum โค้งป้อมกลางป่อง / C. parvulum ผอมเรียว)',
+      Cosmarium: 'เซลล์เดี่ยวคอดกิ่วตรงกลาง แบ่งเป็น 2 ซีกสมมาตรชัดเจน',
+      Staurastrum: 'เดสมิดส์แบ่ง 2 ซีกสมมาตร มุมเซลล์ยื่นออกเป็นแฉกคล้ายดาว 3–6 แฉกเมื่อมองจากด้านบน',
+      Aulacoseira: 'ไดอะตอมสายโซ่ทรงกระบอก (คล้ายกระป๋องต่อกันเป็นสายยาว) ผนังซิลิกาสีน้ำตาลทอง',
+      Cyclotella: 'ไดอะตอมน้ำจืดสีน้ำตาลทอง ทรงกลมแบนคล้ายตลับยา ขอบนอกมีขีดรัศมีรอบวงชัดเจน ส่วนตรงกลางเรียบ',
+      Cymbella: 'ไดอะตอมสีน้ำตาลทอง รูปเสี้ยวส้มหรือเรืออสมมาตร (ด้านหลังโค้งนูนมาก ด้านท้องแบนหรือโค้งน้อยกว่า)',
+      Gyrosigma: 'ไดอะตอมสีน้ำตาลทองขนาดใหญ่ ลำตัวเรียวยาวบิดโค้งเป็นรูปตัว S ร่องกลางโค้งตามรูปตัว S',
+      Navicula: 'ไดอะตอมทรงเรือสมมาตร ตรงกลางป่องออก ปลายสองข้างเรียวแหลม มีร่องกลางวิ่งผ่าตรงกลางเซลล์ชัดเจน',
+      Nitzschia: 'ไดอะตอมสีน้ำตาลทอง ทรงเข็มหรือกระสวยเรียวยาว ปลายแหลม ร่องกลางชิดขอบด้านใดด้านหนึ่ง',
+      Pinnularia: 'ไดอะตอมทรงเรือยาว ปลายกลมมน ขอบขนานกัน เห็นขีดขวางหยาบหนาชัดเจน',
+      Surirella: 'ไดอะตอมแผ่นแบนรูปไข่หรือรีขนาดใหญ่ ขอบเซลล์มีซี่ร่องเรียงรอบวงชัดเจน',
+      Synedra: 'ไดอะตอมทรงเข็มยาวตรงมาก (100–300 µm) สีน้ำตาลทอง ปลายสองข้างเรียวแหลม',
+      Peridinium: 'เซลล์ทรงกลมหรือห้าเหลี่ยมสีน้ำตาลทอง/น้ำตาลอมเขียว เปลือกเซลลูโลสแบ่งเป็นแผ่นเกราะ มีร่องคาดกลางลำตัวชัดเจน'
+    };
+
+    const EMBEDDED_BASELINE_TAXA = [
+      // Phylum Cyanobacteria
+      { phylum: 'Phylum Cyanobacteria', genus: 'Anabaena', taxon: 'Anabaena sp.', isCustom: false, counts: [2, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Cyanobacteria', genus: 'Cylindrospermopsis', taxon: 'Cylindrospermopsis sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Cyanobacteria', genus: 'Geitlerinema', taxon: 'Geitlerinema sp.', isCustom: true, counts: [1, 0, 0, 0, 0], description: 'เส้นสายเล็กตรง ไม่มีปลอกหุ้ม ปลายเรียว' },
+      { phylum: 'Phylum Cyanobacteria', genus: 'Merismopedia', taxon: 'Merismopedia sp.', isCustom: false, counts: [0, 0, 0, 0, 1], description: '' },
+      { phylum: 'Phylum Cyanobacteria', genus: 'Microcystis', taxon: 'Microcystis sp.', isCustom: false, counts: [0, 0, 0, 1, 2], description: '' },
+      { phylum: 'Phylum Cyanobacteria', genus: 'Oscillatoria', taxon: 'Oscillatoria sp.', isCustom: false, counts: [0, 0, 0, 0, 1], description: '' },
+      { phylum: 'Phylum Cyanobacteria', genus: 'Planktolyngbya', taxon: 'Planktolyngbya limnetica', isCustom: true, counts: [3, 0, 0, 0, 0], description: 'เส้นสายเดี่ยวเรียวเล็ก มีปลอกใสบางหุ้ม' },
+      { phylum: 'Phylum Cyanobacteria', genus: 'Pseudanabaena', taxon: 'Pseudanabaena sp.', isCustom: true, counts: [2, 0, 0, 0, 0], description: 'เส้นสายสั้น รอยคอดระหว่างเซลล์ลึกชัดเจน' },
+      { phylum: 'Phylum Cyanobacteria', genus: 'Spirulina', taxon: 'Spirulina sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+
+      // Phylum Euglenophyta
+      { phylum: 'Phylum Euglenophyta', genus: 'Anisonema', taxon: 'Anisonema sp.', isCustom: true, counts: [0, 0, 0, 0, 1], description: 'ยูกลีนอยด์ไม่มีสี รูปไข่แบน มีแฟลกเจลลา 2 เส้น' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Euglena', taxon: 'Euglena acus', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Euglena', taxon: 'Euglena gracilis', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Euglena', taxon: 'Euglena schmarda', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Euglena', taxon: 'Euglena splendens', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Euglena', taxon: 'Euglena sp.', isCustom: false, counts: [2, 0, 0, 0, 7], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Lepocinclis', taxon: 'Lepocinclis fusiformis', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Lepocinclis', taxon: 'Lepocinclis ovum', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Lepocinclis', taxon: 'Lepocinclis salina', isCustom: false, counts: [1, 0, 0, 0, 13], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Lepocinclis', taxon: 'Lepocinclis sp.', isCustom: false, counts: [0, 0, 0, 0, 3], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Menoidium', taxon: 'Menoidium sp.', isCustom: true, counts: [2, 0, 0, 0, 0], description: 'ยูกลีนอยด์ไม่มีสี ทรงโค้งคล้ายกล้วยหอม ผนังแข็ง' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Phacus', taxon: 'Phacus acuminatus', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Phacus', taxon: 'Phacus circulatus', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Phacus', taxon: 'Phacus longicauda', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Phacus', taxon: 'Phacus pleuronectes', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Phacus', taxon: 'Phacus ranula', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Phacus', taxon: 'Phacus undulatus', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Phacus', taxon: 'Phacus sp.', isCustom: false, counts: [0, 0, 0, 0, 5], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Strombomonas', taxon: 'Strombomonas sp.', isCustom: false, counts: [1, 0, 0, 0, 1], description: '' },
+      { phylum: 'Phylum Euglenophyta', genus: 'Trachelomonas', taxon: 'Trachelomonas sp.', isCustom: false, counts: [4, 0, 0, 0, 6], description: '' },
+
+      // Phylum Chlorophyta
+      { phylum: 'Phylum Chlorophyta', genus: 'Actinastrum', taxon: 'Actinastrum gracillimum', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Actinastrum', taxon: 'Actinastrum hantzschii', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Actinastrum', taxon: 'Actinastrum sp.', isCustom: false, counts: [1, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Carteria', taxon: 'Carteria sp.', isCustom: false, counts: [0, 0, 0, 0, 1], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Chlorella', taxon: 'Chlorella sp.', isCustom: true, counts: [21, 0, 0, 0, 112], description: 'เซลล์กลมเดี่ยวขนาดเล็ก สีเขียวสด คลอโรพลาสต์รูปถ้วย' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Coelastrum', taxon: 'Coelastrum sp.', isCustom: false, counts: [0, 0, 0, 0, 2], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Crucigenia', taxon: 'Crucigenia sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Dictyosphaerium', taxon: 'Dictyosphaerium sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Dimorphococcus', taxon: 'Dimorphococcus sp.', isCustom: true, counts: [0, 0, 0, 0, 1], description: 'โคโลนีกลุ่มละ 4 เซลล์ รูปหัวใจ/ไต เชื่อมด้วยเส้นใยเมือก' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Eudorina', taxon: 'Eudorina sp.', isCustom: false, counts: [0, 0, 0, 0, 1], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Golenkinia', taxon: 'Golenkinia sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Kirchneriella', taxon: 'Kirchneriella sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Micractinium', taxon: 'Micractinium sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Oocystis', taxon: 'Oocystis sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Pandorina', taxon: 'Pandorina sp.', isCustom: false, counts: [0, 0, 0, 0, 1], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Pediastrum', taxon: 'Pediastrum duplex', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Pediastrum', taxon: 'Pediastrum simplex', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Pediastrum', taxon: 'Pediastrum sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Quadricoccus', taxon: 'Quadricoccus sp.', isCustom: false, counts: [0, 0, 0, 0, 5], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Scenedesmus', taxon: 'Scenedesmus acuminatus', isCustom: false, counts: [2, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Scenedesmus', taxon: 'Scenedesmus javanensis', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Scenedesmus', taxon: 'Scenedesmus protuberans', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Scenedesmus', taxon: 'Scenedesmus quadricauda', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Scenedesmus', taxon: 'Scenedesmus sp.', isCustom: false, counts: [8, 0, 0, 0, 1], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Tetraedron', taxon: 'Tetraedron sp.', isCustom: false, counts: [2, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Chlorophyta', genus: 'Volvox', taxon: 'Volvox sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+
+      // Phylum Charophyta
+      { phylum: 'Phylum Charophyta', genus: 'Closterium', taxon: 'Closterium moniliferum', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Charophyta', genus: 'Closterium', taxon: 'Closterium parvulum', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Charophyta', genus: 'Closterium', taxon: 'Closterium sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Charophyta', genus: 'Cosmarium', taxon: 'Cosmarium sp.', isCustom: true, counts: [0, 0, 0, 0, 3], description: 'เซลล์เดี่ยวคอดกิ่วตรงกลาง แบ่งเป็น 2 ซีกสมมาตรชัดเจน' },
+      { phylum: 'Phylum Charophyta', genus: 'Staurastrum', taxon: 'Staurastrum sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+
+      // Phylum Bacillariophyta
+      { phylum: 'Phylum Bacillariophyta', genus: 'Aulacoseira', taxon: 'Aulacoseira sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Cyclotella', taxon: 'Cyclotella sp.', isCustom: false, counts: [1, 0, 0, 0, 2], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Cymbella', taxon: 'Cymbella sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Gyrosigma', taxon: 'Gyrosigma sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Navicula', taxon: 'Navicula sp.', isCustom: false, counts: [0, 0, 0, 0, 1], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Nitzschia', taxon: 'Nitzschia clausii', isCustom: false, counts: [0, 0, 0, 0, 6], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Nitzschia', taxon: 'Nitzschia dissipata', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Nitzschia', taxon: 'Nitzschia sp.', isCustom: false, counts: [2, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Pinnularia', taxon: 'Pinnularia sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Surirella', taxon: 'Surirella sp.', isCustom: false, counts: [0, 0, 0, 0, 0], description: '' },
+      { phylum: 'Phylum Bacillariophyta', genus: 'Synedra', taxon: 'Synedra sp.', isCustom: false, counts: [2, 0, 0, 0, 0], description: '' },
+
+      // Phylum Dinophyta
+      { phylum: 'Phylum Dinophyta', genus: 'Peridinium', taxon: 'Peridinium sp.', isCustom: false, counts: [3, 0, 0, 0, 1], description: '' }
+    ];
+
+    function buildSeedList(withCounts) {
+      return EMBEDDED_BASELINE_TAXA.map(item => ({
+        phylum: item.phylum,
+        genus: item.genus,
+        taxon: item.taxon,
+        isCustom: item.isCustom,
+        counts: withCounts ? [...item.counts] : [0, 0, 0, 0, 0],
+        description: item.description || ''
+      }));
+    }
+
+    // ==================== 4. APP STATE, SYNC & WRITE QUEUE ====================
     let activePeriod = 'before'; // 'before' | 'after'
     let activeSiteIndex = 0; // 0..4
     let activeTab = 'count'; // 'count' | 'summary'
     let filterPhylum = 'all';
     let filterOnlyCounted = false;
     let searchText = '';
+    let pendingDeleteTaxon = null;
 
     let dbState = {
-      before: buildSeedRows(true),
-      after: buildSeedRows(false)
+      before: buildSeedList(true),
+      after: buildSeedList(false)
     };
 
-    // Sequential write queue to prevent race conditions
     const writeQueue = [];
     let isProcessingQueue = false;
     let isOfflineMode = false;
@@ -748,7 +1044,7 @@
           dbState: dbState
         }));
       } catch (e) {
-        console.error('Local cache error:', e);
+        console.error('Cache write error:', e);
       }
     }
 
@@ -763,7 +1059,7 @@
           }
         }
       } catch (e) {
-        console.error('Load local cache error:', e);
+        console.error('Cache read error:', e);
       }
       return false;
     }
@@ -772,111 +1068,119 @@
       const badge = document.getElementById('sync-status-badge');
       const timeEl = document.getElementById('last-sync-time');
       if (mode === 'synced') {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-700';
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-700';
         badge.textContent = '🟢 ซิงก์แล้ว';
-        if (timeStr) {
-          timeEl.textContent = `อัปเดตล่าสุด ${timeStr}`;
-        }
+        if (timeStr) timeEl.textContent = `อัปเดตล่าสุด ${timeStr}`;
       } else if (mode === 'saving') {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700';
-        badge.textContent = `⏳ กำลังบันทึก... (${writeQueue.length})`;
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700';
+        badge.textContent = writeQueue.length > 0 ? `🟡 กำลังบันทึก... (${writeQueue.length})` : '🟡 กำลังซิงก์...';
       } else if (mode === 'offline') {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-700';
-        badge.textContent = '⚠️ ออฟไลน์/สำรองในเครื่อง';
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-700';
+        badge.textContent = '🔴 ออฟไลน์ (คิวรอส่ง)';
       }
     }
 
-    function mergeServerRows(serverBefore, serverAfter) {
-      const baseMap = new Map();
-      BASE_CATALOG.forEach(c => {
-        c.species.forEach(sp => baseMap.set(sp.toLowerCase(), { phylum: c.phylum, genus: c.genus, taxon: sp, isCustom: Boolean(c.isCustom) }));
+    function mergeServerData(serverBefore, serverAfter) {
+      const baselineMap = new Map();
+      EMBEDDED_BASELINE_TAXA.forEach(item => {
+        baselineMap.set(item.taxon.toLowerCase(), { ...item });
       });
 
-      function normalizeList(serverList) {
-        const resultMap = new Map();
-        // Start with all base catalog entries at 0
-        baseMap.forEach((meta, key) => {
-          resultMap.set(key, { ...meta, counts: [0, 0, 0, 0, 0] });
-        });
-        // Overlay server rows
-        if (Array.isArray(serverList)) {
-          serverList.forEach(r => {
-            if (!r || !r.taxon) return;
-            const cleanTaxon = String(r.taxon).trim();
-            const key = cleanTaxon.toLowerCase();
-            const counts = Array.isArray(r.counts)
-              ? [0, 1, 2, 3, 4].map(i => Number(r.counts[i]) || 0)
-              : [0, 0, 0, 0, 0];
+      function normalizePeriodArray(serverRows) {
+        const mergedMap = new Map();
 
-            if (resultMap.has(key)) {
-              const existing = resultMap.get(key);
-              existing.counts = counts;
+        // Populate built-in catalog at 0 first
+        baselineMap.forEach((meta, key) => {
+          mergedMap.set(key, {
+            phylum: meta.phylum,
+            genus: meta.genus,
+            taxon: meta.taxon,
+            isCustom: meta.isCustom,
+            counts: [0, 0, 0, 0, 0],
+            description: meta.description || ''
+          });
+        });
+
+        // Overlay live counts and any extra custom rows from Google Sheets
+        if (Array.isArray(serverRows)) {
+          serverRows.forEach(row => {
+            if (!row || !row.taxon) return;
+            const cleanTaxon = String(row.taxon).trim();
+            const key = cleanTaxon.toLowerCase();
+            const counts = Array.isArray(row.counts)
+              ? [0, 1, 2, 3, 4].map(i => Number(row.counts[i]) || 0)
+              : [0, 0, 0, 0, 0];
+            const serverDesc = String(row.description || '').trim();
+
+            if (mergedMap.has(key)) {
+              const target = mergedMap.get(key);
+              target.counts = counts;
+              if (serverDesc) target.description = serverDesc;
             } else {
-              resultMap.set(key, {
-                phylum: r.phylum || 'Phylum Chlorophyta',
-                genus: r.genus || cleanTaxon.split(' ')[0],
+              // Extra custom row added by user (e.g., Ceratium sp.)
+              mergedMap.set(key, {
+                phylum: row.phylum || 'Phylum Chlorophyta',
+                genus: row.genus || cleanTaxon.split(' ')[0],
                 taxon: cleanTaxon,
                 isCustom: true,
-                counts: counts
+                counts: counts,
+                description: serverDesc
               });
             }
           });
         }
-        return Array.from(resultMap.values());
+
+        return Array.from(mergedMap.values());
       }
 
-      dbState.before = normalizeList(serverBefore);
-      dbState.after = normalizeList(serverAfter);
+      dbState.before = normalizePeriodArray(serverBefore);
+      dbState.after = normalizePeriodArray(serverAfter);
       saveLocalCache();
     }
 
-    async function fetchFromServer(isAutoRefresh = false) {
+    async function fetchFromServer(isAuto = false) {
       if (isProcessingQueue || writeQueue.length > 0) return;
+      if (!isAuto) setSyncStatus('saving');
 
       try {
-        const res = await fetch(SCRIPT_URL, { method: 'GET' });
+        const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
 
         if (data && data.status === 'ok') {
           isOfflineMode = false;
 
-          // If Google Sheet "before" tab is completely empty, auto-seed with the 238 counts + full catalog
+          // If Google Sheet "before" is completely empty, initialize with embedded 238 counts
           if (Array.isArray(data.before) && data.before.length === 0) {
             setSyncStatus('saving');
-            const seedBefore = buildSeedRows(true);
-            const seedAfter = buildSeedRows(false);
-
-            const initRes = await fetch(SCRIPT_URL, {
+            const initRes = await fetch(APPS_SCRIPT_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({
                 action: 'init',
-                beforeRows: seedBefore,
-                afterRows: seedAfter
+                beforeRows: buildSeedList(true),
+                afterRows: buildSeedList(false)
               })
             });
             const initData = await initRes.json();
             if (initData && initData.status === 'ok') {
-              mergeServerRows(initData.before, initData.after);
-              setSyncStatus('synced', formatNowTime());
+              mergeServerData(initData.before, initData.after);
+              setSyncStatus('synced', formatTimeNow());
               renderAllUI();
-              showToast('เชื่อมต่อและส่งข้อมูลตั้งต้น 238 ตัวเข้า Google Sheets เรียบร้อย');
+              showToast('เชื่อมต่อและบันทึกข้อมูลตั้งต้น 238 ตัวลง Google Sheets สำเร็จ');
               return;
             }
           }
 
-          mergeServerRows(data.before, data.after);
-          setSyncStatus('synced', formatNowTime());
+          mergeServerData(data.before, data.after);
+          setSyncStatus('synced', formatTimeNow());
           renderAllUI();
-          if (!isAutoRefresh) {
-            showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets แล้ว');
-          }
+          if (!isAuto) showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว');
         } else {
-          throw new Error('Invalid response');
+          throw new Error('Unexpected payload');
         }
       } catch (err) {
-        console.warn('Sync GET error:', err);
+        console.warn('GET sync error:', err);
         isOfflineMode = true;
         setSyncStatus('offline');
       }
@@ -892,13 +1196,13 @@
       if (isProcessingQueue || writeQueue.length === 0) return;
       isProcessingQueue = true;
 
-      let latestServerData = null;
+      let latestServerSnapshot = null;
 
       while (writeQueue.length > 0) {
         const job = writeQueue[0];
         setSyncStatus('saving');
         try {
-          const res = await fetch(SCRIPT_URL, {
+          const res = await fetch(APPS_SCRIPT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(job)
@@ -906,53 +1210,55 @@
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
           if (data && data.status === 'ok') {
-            latestServerData = data;
+            latestServerSnapshot = data;
             isOfflineMode = false;
             writeQueue.shift();
           } else {
             throw new Error('Server error');
           }
         } catch (err) {
-          console.error('Write queue failed:', err);
+          console.error('POST write error:', err);
           isOfflineMode = true;
           setSyncStatus('offline');
-          writeQueue.shift(); // Drop failed network call after caching locally
+          break; // Keep pending jobs in queue to retry later
         }
       }
 
       isProcessingQueue = false;
 
-      if (latestServerData && writeQueue.length === 0) {
-        mergeServerRows(latestServerData.before, latestServerData.after);
-        setSyncStatus('synced', formatNowTime());
+      if (latestServerSnapshot && writeQueue.length === 0) {
+        mergeServerData(latestServerSnapshot.before, latestServerSnapshot.after);
+        setSyncStatus('synced', formatTimeNow());
         renderAllUI();
-      } else if (!isOfflineMode) {
-        setSyncStatus('synced', formatNowTime());
+      } else if (!isOfflineMode && writeQueue.length === 0) {
+        setSyncStatus('synced', formatTimeNow());
       }
     }
 
     function manualRefresh() {
-      setSyncStatus('saving');
-      fetchFromServer(false);
+      if (writeQueue.length > 0) {
+        processWriteQueue();
+      } else {
+        fetchFromServer(false);
+      }
     }
 
-    function formatNowTime() {
-      const now = new Date();
-      return now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
-    // ==================== 5. DATA ACCESS & OPTIMISTIC MUTATIONS ====================
+    // ==================== 5. DATA HELPERS & OPTIMISTIC MUTATIONS ====================
     function getActiveRows() {
       return dbState[activePeriod] || [];
     }
 
-    function getTaxonRow(taxonName, period = activePeriod) {
+    function findTaxonRow(taxonName, period = activePeriod) {
       const list = dbState[period] || [];
       return list.find(r => r.taxon.toLowerCase() === taxonName.trim().toLowerCase());
     }
 
-    function getTaxonSiteCount(taxonName, siteIdx = activeSiteIndex, period = activePeriod) {
-      const row = getTaxonRow(taxonName, period);
+    function getSiteCount(taxonName, siteIdx = activeSiteIndex, period = activePeriod) {
+      const row = findTaxonRow(taxonName, period);
       if (!row || !Array.isArray(row.counts)) return 0;
       return Number(row.counts[siteIdx]) || 0;
     }
@@ -962,15 +1268,15 @@
       const siteIdx = activeSiteIndex;
       const period = activePeriod;
 
-      // 1. Optimistic local state update
-      let row = getTaxonRow(cleanTaxon, period);
+      let row = findTaxonRow(cleanTaxon, period);
       if (!row) {
         row = {
           phylum: phylum || 'Phylum Chlorophyta',
           genus: genus || cleanTaxon.split(' ')[0],
           taxon: cleanTaxon,
           isCustom: Boolean(isCustom),
-          counts: [0, 0, 0, 0, 0]
+          counts: [0, 0, 0, 0, 0],
+          description: ''
         };
         dbState[period].push(row);
       }
@@ -982,47 +1288,47 @@
       saveLocalCache();
       renderSiteSelectorBar();
       updateSummaryBadge();
-      updateSingleCardCountUI(cleanTaxon, row.counts[siteIdx]);
+      updateInlineCountBadge(cleanTaxon, row.counts[siteIdx]);
 
-      // 2. Enqueue server delta update
       if (actualDelta !== 0) {
         enqueueWrite({
           action: 'delta',
           period: period,
-          taxon: cleanTaxon,
           phylum: row.phylum,
           genus: row.genus,
+          taxon: cleanTaxon,
           isCustom: row.isCustom,
           siteIndex: siteIdx,
-          delta: actualDelta
+          delta: actualDelta,
+          description: row.description || ''
         });
       }
     }
 
-    function updateSingleCardCountUI(taxonName, newVal) {
+    function updateInlineCountBadge(taxonName, newVal) {
       const badges = document.querySelectorAll(`[data-count-badge="${CSS.escape(taxonName)}"]`);
       badges.forEach(el => {
         el.textContent = newVal;
         if (newVal > 0) {
-          el.className = 'inline-flex items-center justify-center min-w-[30px] px-2 py-0.5 rounded-full text-xs font-bold font-mono-num bg-emerald-600 text-white shadow-2xs';
+          el.className = 'inline-flex items-center justify-center min-w-[32px] px-2.5 py-0.5 rounded-full text-xs font-bold font-mono-num bg-emerald-600 text-white shadow-2xs';
         } else {
-          el.className = 'inline-flex items-center justify-center min-w-[30px] px-2 py-0.5 rounded-full text-xs font-bold font-mono-num bg-slate-100 text-slate-500 border border-slate-200';
+          el.className = 'inline-flex items-center justify-center min-w-[32px] px-2.5 py-0.5 rounded-full text-xs font-bold font-mono-num bg-slate-100 text-slate-500 border border-slate-200';
         }
       });
     }
 
-    // ==================== 6. UI NAVIGATION & RENDERING ====================
+    // ==================== 6. HEADER & NAVIGATION RENDERING ====================
     function switchPeriod(period) {
       activePeriod = period;
       const btnBefore = document.getElementById('period-btn-before');
       const btnAfter = document.getElementById('period-btn-after');
 
       if (period === 'before') {
-        btnBefore.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-sm';
-        btnAfter.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+        btnBefore.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-sm text-center';
+        btnAfter.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white text-center';
       } else {
-        btnAfter.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-600 text-white shadow-sm';
-        btnBefore.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+        btnAfter.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-600 text-white shadow-sm text-center';
+        btnBefore.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white text-center';
       }
 
       renderAllUI();
@@ -1043,14 +1349,14 @@
       if (tab === 'count') {
         viewCount.classList.remove('hidden');
         viewSummary.classList.add('hidden');
-        btnCount.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-sky-600 text-white shadow-sm';
-        btnSummary.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white flex items-center justify-center gap-1.5';
+        btnCount.className = 'py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-sky-600 text-white shadow-sm flex items-center justify-center gap-2 border border-sky-400/50';
+        btnSummary.className = 'py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white flex items-center justify-center gap-2 border border-slate-700';
         renderCardsGrid();
       } else {
         viewCount.classList.add('hidden');
         viewSummary.classList.remove('hidden');
-        btnSummary.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-sky-600 text-white shadow-sm flex items-center justify-center gap-1.5';
-        btnCount.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white';
+        btnSummary.className = 'py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-sky-600 text-white shadow-sm flex items-center justify-center gap-2 border border-sky-400/50';
+        btnCount.className = 'py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white flex items-center justify-center gap-2 border border-slate-700';
         renderSummaryTable();
       }
     }
@@ -1076,14 +1382,14 @@
 
         return `
           <button onclick="selectSite(${site.index})"
-            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shrink-0 border ${
+            class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-between gap-2 border ${
               isActive
                 ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm'
-                : 'bg-slate-900/70 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white'
+                : 'bg-slate-800/90 text-slate-200 border-slate-700 hover:bg-slate-700 hover:text-white'
             }">
-            <span>${site.short}</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[11px] font-mono-num ${
-              isActive ? 'bg-white text-emerald-900' : 'bg-slate-800 text-slate-300'
+            <span class="truncate text-left">${escapeHtml(site.label)}</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-mono-num shrink-0 ${
+              isActive ? 'bg-white text-emerald-900' : 'bg-slate-900 text-emerald-300 border border-slate-700'
             }">${siteTotal.toLocaleString()}</span>
           </button>
         `;
@@ -1092,10 +1398,8 @@
 
     function updateSummaryBadge() {
       const rows = getActiveRows();
-      const grandTotal = rows.reduce((acc, r) => {
-        return acc + r.counts.reduce((s, v) => s + (Number(v) || 0), 0);
-      }, 0);
-      document.getElementById('summary-total-badge').textContent = grandTotal.toLocaleString();
+      const total = rows.reduce((acc, r) => acc + r.counts.reduce((s, v) => s + (Number(v) || 0), 0), 0);
+      document.getElementById('summary-total-badge').textContent = total.toLocaleString();
     }
 
     function updateContextStrip() {
@@ -1103,10 +1407,10 @@
         ? '🟢 รอบก่อนงานเกษตรแฟร์ (Before)'
         : '🟠 รอบหลังงานเกษตรแฟร์ (After)';
       const siteMeta = SITES[activeSiteIndex];
-      document.getElementById('active-context-text').textContent = `${periodLabel} • ${siteMeta.full}`;
+      document.getElementById('active-context-text').textContent = `${periodLabel} • ${siteMeta.label}`;
     }
 
-    // ==================== 7. TAB 1: CARDS & FILTERS ====================
+    // ==================== 7. TAB 1: GROUPED GENUS CARDS ====================
     function renderPhylumFilterBar() {
       const bar = document.getElementById('phylum-filter-bar');
       bar.innerHTML = PHYLUM_FILTERS.map(p => {
@@ -1159,183 +1463,188 @@
       return found ? found.badge : 'bg-slate-100 text-slate-800 border-slate-200';
     }
 
-    function buildCombinedCards() {
-      const baseMap = new Map();
-      BASE_CATALOG.forEach(c => {
-        baseMap.set(c.genus.toLowerCase(), {
-          ...c,
-          species: [...c.species]
+    function groupRowsByGenus() {
+      const activeRows = getActiveRows();
+      const genusMap = new Map();
+
+      activeRows.forEach(row => {
+        const genusName = (row.genus || row.taxon.split(' ')[0]).trim();
+        const key = `${row.phylum}::${genusName.toLowerCase()}`;
+
+        if (!genusMap.has(key)) {
+          genusMap.set(key, {
+            genus: genusName,
+            phylum: row.phylum,
+            baseDescription: GENUS_DESCRIPTIONS[genusName] || '',
+            items: []
+          });
+        }
+        genusMap.get(key).items.push(row);
+      });
+
+      // Sort genera by Phylum order, then alphabetically
+      const sortedGroups = Array.from(genusMap.values()).sort((a, b) => {
+        const idxA = PHYLUM_ORDER.indexOf(a.phylum);
+        const idxB = PHYLUM_ORDER.indexOf(b.phylum);
+        if (idxA !== idxB) return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+        return a.genus.localeCompare(b.genus);
+      });
+
+      // Within each genus, put Genus sp. first, then alphabetical species
+      sortedGroups.forEach(g => {
+        g.items.sort((a, b) => {
+          const aIsSp = / sp\.$/i.test(a.taxon);
+          const bIsSp = / sp\.$/i.test(b.taxon);
+          if (aIsSp && !bIsSp) return -1;
+          if (!aIsSp && bIsSp) return 1;
+          return a.taxon.localeCompare(b.taxon);
         });
       });
 
-      // Attach any dynamically added taxa from Google Sheets that aren't in BASE_CATALOG
-      const activeRows = getActiveRows();
-      activeRows.forEach(r => {
-        const gKey = (r.genus || r.taxon.split(' ')[0]).toLowerCase();
-        if (baseMap.has(gKey)) {
-          const card = baseMap.get(gKey);
-          if (!card.species.some(sp => sp.toLowerCase() === r.taxon.toLowerCase())) {
-            card.species.push(r.taxon);
-          }
-        } else {
-          baseMap.set(gKey, {
-            genus: r.genus || r.taxon.split(' ')[0],
-            phylum: r.phylum || 'Phylum Chlorophyta',
-            isCustom: true,
-            note: 'ชนิดที่เพิ่มใหม่เข้าระบบกลาง (Custom Taxon)',
-            svg: `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f0f9ff" rx="10"/><circle cx="80" cy="46" r="22" fill="#bae6fd" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2"/><text x="80" y="50" font-size="11" text-anchor="middle" fill="#0369a1" font-weight="bold">NEW</text><text x="80" y="88" font-size="9" text-anchor="middle" fill="#0369a1" font-weight="bold">รายการเพิ่มใหม่ในฐานข้อมูล</text></svg>`,
-            species: [r.taxon]
-          });
-        }
-      });
-
-      return Array.from(baseMap.values());
+      return sortedGroups;
     }
 
     function renderCardsGrid() {
       const grid = document.getElementById('cards-grid');
       const emptyEl = document.getElementById('cards-empty-state');
       const q = searchText.trim().toLowerCase();
-      const cards = buildCombinedCards();
+      const groups = groupRowsByGenus();
 
-      const filteredCards = cards.map(card => {
-        if (filterPhylum !== 'all' && card.phylum !== filterPhylum) return null;
-
-        // Check counted filter (either in current site or overall in active period)
-        if (filterOnlyCounted) {
-          const hasAnyCount = card.species.some(sp => {
-            const row = getTaxonRow(sp, activePeriod);
-            if (!row) return false;
-            return row.counts.some(v => (Number(v) || 0) > 0);
-          });
-          if (!hasAnyCount) return null;
+      const filteredGroups = groups.map(g => {
+        if (filterPhylum === 'custom_only') {
+          const customItems = g.items.filter(it => it.isCustom);
+          if (customItems.length === 0) return null;
+          g = { ...g, items: customItems };
+        } else if (filterPhylum !== 'all' && g.phylum !== filterPhylum) {
+          return null;
         }
 
-        if (!q) return card;
+        if (filterOnlyCounted) {
+          const countedItems = g.items.filter(it => it.counts.some(v => (Number(v) || 0) > 0));
+          if (countedItems.length === 0) return null;
+          g = { ...g, items: countedItems };
+        }
 
-        const cardMatch =
-          card.genus.toLowerCase().includes(q) ||
-          card.phylum.toLowerCase().includes(q) ||
-          card.note.toLowerCase().includes(q);
+        if (!q) return g;
 
-        if (cardMatch) return card;
+        const genusHit =
+          g.genus.toLowerCase().includes(q) ||
+          g.phylum.toLowerCase().includes(q) ||
+          g.baseDescription.toLowerCase().includes(q);
 
-        const matchingSpecies = card.species.filter(sp => sp.toLowerCase().includes(q));
-        if (matchingSpecies.length > 0) {
-          return { ...card, species: matchingSpecies };
+        if (genusHit) return g;
+
+        const matchingItems = g.items.filter(it =>
+          it.taxon.toLowerCase().includes(q) ||
+          (it.description && it.description.toLowerCase().includes(q))
+        );
+
+        if (matchingItems.length > 0) {
+          return { ...g, items: matchingItems };
         }
 
         return null;
       }).filter(Boolean);
 
-      document.getElementById('visible-cards-count').textContent = filteredCards.length;
+      document.getElementById('visible-cards-count').textContent = filteredGroups.length;
 
-      if (filteredCards.length === 0) {
+      if (filteredGroups.length === 0) {
         grid.innerHTML = '';
         emptyEl.classList.remove('hidden');
         return;
       }
 
       emptyEl.classList.add('hidden');
-      grid.innerHTML = filteredCards.map(card => {
-        const genusSpName = `${card.genus} sp.`;
-        const hasPrimaryGenusRow = card.species.some(sp => sp.toLowerCase() === genusSpName.toLowerCase());
-        const primaryTaxon = hasPrimaryGenusRow ? genusSpName : card.species[0];
-        const primaryCount = getTaxonSiteCount(primaryTaxon, activeSiteIndex, activePeriod);
-        const subSpecies = card.species.filter(sp => sp.toLowerCase() !== primaryTaxon.toLowerCase());
-
-        const googleGenusUrl = `https://www.google.com/search?tbm=isch&q=%22${encodeURIComponent(card.genus)}%22+freshwater+phytoplankton+microscope`;
+      grid.innerHTML = filteredGroups.map(g => {
+        const hasAnyCustom = g.items.some(it => it.isCustom);
+        const isPureCustomGenus = g.items.length === 1 && g.items[0].isCustom;
+        const customDesc = isPureCustomGenus && g.items[0].description ? g.items[0].description : '';
+        const cardNote = customDesc || g.baseDescription || (g.items[0].description || 'รายการเพิ่มใหม่ในฐานข้อมูลกลาง');
 
         return `
           <article class="bg-white rounded-2xl border border-slate-200 shadow-2xs hover:shadow-md transition flex flex-col overflow-hidden">
-            <!-- Card Top: SVG Blueprint & Diagnostic Info -->
-            <div class="p-4 pb-3 border-b border-slate-100 space-y-3">
+            <!-- Card Top: Genus Title, Notes & Auto-Generated Morphotype SVG -->
+            <div class="p-4 pb-3 border-b border-slate-100">
               <div class="flex flex-col sm:flex-row gap-3 items-start">
                 <div class="flex-1 min-w-0 space-y-1.5">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <h3 class="text-xl font-bold text-slate-900 italic leading-none">${escapeHtml(card.genus)}</h3>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border ${getPhylumBadgeStyle(card.phylum)}">
-                      ${escapeHtml(card.phylum.replace('Phylum ', ''))}
+                    <h3 class="text-xl font-bold text-slate-900 italic leading-none">${escapeHtml(g.genus)}</h3>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border ${getPhylumBadgeStyle(g.phylum)}">
+                      ${escapeHtml(g.phylum.replace('Phylum ', ''))}
                     </span>
-                    ${card.isCustom ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 border border-sky-200">รายการเพิ่มใหม่</span>` : ''}
+                    ${hasAnyCustom ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 border border-sky-200">รายการเพิ่มใหม่</span>` : ''}
                   </div>
-                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed pt-0.5">${escapeHtml(card.note)}</p>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed pt-0.5">${escapeHtml(cardNote)}</p>
                 </div>
 
-                <div class="svg-box w-full sm:w-40 h-28 shrink-0 rounded-xl overflow-hidden border border-slate-200/80">
-                  ${card.svg}
-                </div>
-              </div>
-
-              <!-- Primary Taxon Counter Row -->
-              <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs sm:text-sm font-bold text-slate-900 italic">${escapeHtml(primaryTaxon)}</span>
-                  <a href="${googleGenusUrl}" target="_blank" rel="noopener noreferrer"
-                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-bold border border-slate-200 transition">
-                    🖼️ เทียบรูปจริง
-                  </a>
-                </div>
-
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] text-slate-500 font-semibold">จุดนี้:</span>
-                  <span data-count-badge="${escapeAttr(primaryTaxon)}"
-                    class="inline-flex items-center justify-center min-w-[30px] px-2 py-0.5 rounded-full text-xs font-bold font-mono-num ${
-                      primaryCount > 0 ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-500 border border-slate-200'
-                    }">${primaryCount}</span>
-                  <button type="button" onclick="handleDeltaClick('${escapeAttr(primaryTaxon)}', '${escapeAttr(card.phylum)}', '${escapeAttr(card.genus)}', ${Boolean(card.isCustom)}, -1)"
-                    class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 active:bg-rose-100 text-slate-700 hover:text-rose-700 border border-slate-300 font-bold text-base transition flex items-center justify-center">-</button>
-                  <button type="button" onclick="handleDeltaClick('${escapeAttr(primaryTaxon)}', '${escapeAttr(card.phylum)}', '${escapeAttr(card.genus)}', ${Boolean(card.isCustom)}, 1)"
-                    class="w-11 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-base shadow-2xs transition flex items-center justify-center">+1</button>
+                <!-- Fixed-width Auto Morphotype SVG Container -->
+                <div class="w-full sm:w-44 h-28 shrink-0">
+                  ${renderMorphotypeSVG(g.genus, g.phylum)}
                 </div>
               </div>
             </div>
 
-            <!-- Sub-Species Counter Rows -->
-            ${subSpecies.length > 0 ? `
-              <div class="flex-1 bg-slate-50/70 p-3 space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">
-                  ระบุระดับชนิดย่อย (${subSpecies.length} ชนิด)
-                </div>
-                ${subSpecies.map(sp => {
-                  const spCount = getTaxonSiteCount(sp, activeSiteIndex, activePeriod);
-                  const spGoogleUrl = `https://www.google.com/search?tbm=isch&q=%22${encodeURIComponent(sp)}%22+freshwater+phytoplankton+microscope`;
-                  return `
-                    <div class="bg-white rounded-xl border border-slate-200 px-3 py-2 shadow-2xs flex items-center justify-between gap-2">
-                      <div class="flex flex-wrap items-center gap-2 min-w-0">
-                        <span class="text-xs sm:text-sm font-semibold italic text-slate-900">${escapeHtml(sp)}</span>
-                        <a href="${spGoogleUrl}" target="_blank" rel="noopener noreferrer"
-                          class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition">
-                          🖼️ รูปชนิดนี้
+            <!-- Card Bottom: Species / Taxa Counting Rows -->
+            <div class="flex-1 bg-slate-50/70 p-3 space-y-2">
+              ${g.items.map(item => {
+                const siteVal = Number(item.counts[activeSiteIndex]) || 0;
+                const googleImgUrl = `https://www.google.com/search?tbm=isch&q=%22${encodeURIComponent(item.taxon)}%22+freshwater+phytoplankton+microscope`;
+                const showItemDesc = item.isCustom && item.description && item.description !== cardNote;
+
+                return `
+                  <div class="bg-white rounded-xl border ${item.isCustom ? 'border-sky-200' : 'border-slate-200'} px-3 py-2.5 shadow-2xs flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span class="text-sm font-bold italic text-slate-900">${escapeHtml(item.taxon)}</span>
+                        ${item.isCustom ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200">รายการเพิ่มใหม่</span>` : ''}
+                        <a href="${googleImgUrl}" target="_blank" rel="noopener noreferrer"
+                          class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition">
+                          🖼️ เทียบรูปจริง
                         </a>
+                        ${item.isCustom ? `
+                          <button type="button" onclick="openDeleteModal('${escapeAttr(item.taxon)}')"
+                            class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold border border-rose-200 transition">
+                            🗑️ ลบรายการ
+                          </button>
+                        ` : ''}
                       </div>
 
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <span data-count-badge="${escapeAttr(sp)}"
-                          class="inline-flex items-center justify-center min-w-[30px] px-2 py-0.5 rounded-full text-xs font-bold font-mono-num ${
-                            spCount > 0 ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-500 border border-slate-200'
-                          }">${spCount}</span>
-                        <button type="button" onclick="handleDeltaClick('${escapeAttr(sp)}', '${escapeAttr(card.phylum)}', '${escapeAttr(card.genus)}', ${Boolean(card.isCustom)}, -1)"
-                          class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rose-50 active:bg-rose-100 text-slate-700 hover:text-rose-700 border border-slate-200 font-bold text-sm transition flex items-center justify-center">-</button>
-                        <button type="button" onclick="handleDeltaClick('${escapeAttr(sp)}', '${escapeAttr(card.phylum)}', '${escapeAttr(card.genus)}', ${Boolean(card.isCustom)}, 1)"
-                          class="w-10 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-2xs transition flex items-center justify-center">+1</button>
+                      <!-- Direct - / +1 Controls -->
+                      <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                        <span class="text-[11px] text-slate-500 font-semibold">จุดนี้:</span>
+                        <span data-count-badge="${escapeAttr(item.taxon)}"
+                          class="inline-flex items-center justify-center min-w-[32px] px-2.5 py-0.5 rounded-full text-xs font-bold font-mono-num ${
+                            siteVal > 0 ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-500 border border-slate-200'
+                          }">${siteVal}</span>
+                        <button type="button" onclick="handleDeltaClick('${escapeAttr(item.taxon)}', '${escapeAttr(item.phylum)}', '${escapeAttr(item.genus)}', ${Boolean(item.isCustom)}, -1)"
+                          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 active:bg-rose-100 text-slate-700 hover:text-rose-700 border border-slate-300 font-bold text-base transition flex items-center justify-center">-</button>
+                        <button type="button" onclick="handleDeltaClick('${escapeAttr(item.taxon)}', '${escapeAttr(item.phylum)}', '${escapeAttr(item.genus)}', ${Boolean(item.isCustom)}, 1)"
+                          class="w-11 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-base shadow-2xs transition flex items-center justify-center">+1</button>
                       </div>
                     </div>
-                  `;
-                }).join('')}
-              </div>
-            ` : ''}
+
+                    ${showItemDesc ? `
+                      <p class="text-xs text-slate-600 bg-sky-50/60 px-2.5 py-1 rounded-lg border border-sky-100">
+                        <strong>จุดสังเกต:</strong> ${escapeHtml(item.description)}
+                      </p>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </article>
         `;
       }).join('');
     }
 
-    // ==================== 8. ADD NEW TAXON MODAL ====================
+    // ==================== 8. ADD & DELETE CUSTOM TAXON MODALS ====================
     function openAddModal() {
       const siteMeta = SITES[activeSiteIndex];
-      document.getElementById('modal-active-site-label').textContent = siteMeta.short;
+      document.getElementById('modal-active-site-label').textContent = siteMeta.label;
       document.getElementById('new-taxon-name').value = '';
+      document.getElementById('new-description').value = '';
       document.getElementById('new-init-count').value = '1';
+      updateModalMorphotypePreview();
       document.getElementById('add-taxon-modal').classList.remove('hidden');
       document.getElementById('new-taxon-name').focus();
     }
@@ -1344,22 +1653,33 @@
       document.getElementById('add-taxon-modal').classList.add('hidden');
     }
 
+    function updateModalMorphotypePreview() {
+      const phylum = document.getElementById('new-phylum').value;
+      const rawName = document.getElementById('new-taxon-name').value.trim();
+      const genus = rawName ? rawName.split(' ')[0] : '';
+      const info = getMorphotypeInfo(genus, phylum);
+
+      document.getElementById('modal-svg-preview').innerHTML = renderMorphotypeSVG(genus, phylum);
+      document.getElementById('modal-morph-label').textContent = info.caption;
+    }
+
     function submitNewTaxon() {
       const phylum = document.getElementById('new-phylum').value;
       const rawName = document.getElementById('new-taxon-name').value.trim();
+      const description = document.getElementById('new-description').value.trim();
       const initCount = Math.max(0, parseInt(document.getElementById('new-init-count').value, 10) || 0);
 
       if (!rawName) {
-        showToast('กรุณากรอกชื่อชนิดหรือรหัสที่ต้องการเพิ่ม');
+        showToast('กรุณากรอกชื่อสกุลหรือชนิดที่ต้องการเพิ่ม');
         return;
       }
 
       const genus = rawName.split(' ')[0];
       const otherPeriod = activePeriod === 'before' ? 'after' : 'before';
 
-      // Optimistically add to both periods locally so UI updates immediately
+      // Optimistic local update for both periods
       [activePeriod, otherPeriod].forEach(p => {
-        let existing = getTaxonRow(rawName, p);
+        let existing = findTaxonRow(rawName, p);
         if (!existing) {
           const counts = [0, 0, 0, 0, 0];
           if (p === activePeriod) counts[activeSiteIndex] = initCount;
@@ -1368,10 +1688,14 @@
             genus: genus,
             taxon: rawName,
             isCustom: true,
-            counts: counts
+            counts: counts,
+            description: description
           });
-        } else if (p === activePeriod && initCount > 0) {
-          existing.counts[activeSiteIndex] = (Number(existing.counts[activeSiteIndex]) || 0) + initCount;
+        } else {
+          if (description) existing.description = description;
+          if (p === activePeriod && initCount > 0) {
+            existing.counts[activeSiteIndex] = (Number(existing.counts[activeSiteIndex]) || 0) + initCount;
+          }
         }
       });
 
@@ -1379,31 +1703,55 @@
       renderAllUI();
       closeAddModal();
 
-      // POST to activePeriod with initialCount, and otherPeriod with initialCount: 0
       enqueueWrite({
         action: 'addTaxon',
         period: activePeriod,
-        taxon: rawName,
         phylum: phylum,
         genus: genus,
+        taxon: rawName,
+        description: description,
         siteIndex: activeSiteIndex,
         initialCount: initCount
-      });
-
-      enqueueWrite({
-        action: 'addTaxon',
-        period: otherPeriod,
-        taxon: rawName,
-        phylum: phylum,
-        genus: genus,
-        siteIndex: activeSiteIndex,
-        initialCount: 0
       });
 
       showToast(`เพิ่ม "${rawName}" เข้าระบบกลางแล้ว (+${initCount})`);
     }
 
-    // ==================== 9. TAB 2: STRICTLY READ-ONLY SUMMARY & EXPORT ====================
+    function openDeleteModal(taxonName) {
+      const row = findTaxonRow(taxonName, activePeriod);
+      if (!row || !row.isCustom) return;
+      pendingDeleteTaxon = row.taxon;
+      document.getElementById('delete-target-name').textContent = row.taxon;
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteTaxon = null;
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+    }
+
+    function confirmDeleteTaxon() {
+      if (!pendingDeleteTaxon) return;
+      const target = pendingDeleteTaxon;
+      const lowerTarget = target.toLowerCase();
+
+      // Optimistic local removal from both periods (only custom items)
+      dbState.before = dbState.before.filter(r => !(r.taxon.toLowerCase() === lowerTarget && r.isCustom));
+      dbState.after = dbState.after.filter(r => !(r.taxon.toLowerCase() === lowerTarget && r.isCustom));
+
+      saveLocalCache();
+      renderAllUI();
+      closeDeleteModal();
+
+      enqueueWrite({
+        action: 'deleteTaxon',
+        taxon: target
+      });
+
+      showToast(`ลบรายการ "${target}" เรียบร้อยแล้ว`);
+    }
+
+    // ==================== 9. TAB 2: STRICTLY READ-ONLY SUMMARY & DUAL EXPORT ====================
     function getGroupedSortedRows(onlyFound) {
       const rows = getActiveRows();
       const grouped = {};
@@ -1433,6 +1781,35 @@
         periodPill.textContent = '🟠 รอบหลังงานเกษตรแฟร์ (After)';
       }
 
+      // Compute Top Summary Cards across all active rows
+      const allActiveRows = getActiveRows();
+      let grandTotalAll = 0;
+      let richnessAll = 0;
+      const phylumTotals = {};
+
+      allActiveRows.forEach(r => {
+        const sum = r.counts.reduce((a, b) => a + (Number(b) || 0), 0);
+        grandTotalAll += sum;
+        if (sum > 0) richnessAll++;
+        phylumTotals[r.phylum] = (phylumTotals[r.phylum] || 0) + sum;
+      });
+
+      document.getElementById('stat-grand-total').textContent = grandTotalAll.toLocaleString();
+      document.getElementById('stat-taxa-richness').textContent = richnessAll.toLocaleString();
+
+      let domPhylum = '-';
+      let domCount = 0;
+      Object.entries(phylumTotals).forEach(([phy, cnt]) => {
+        if (cnt > domCount) {
+          domCount = cnt;
+          domPhylum = phy;
+        }
+      });
+      const domPct = grandTotalAll > 0 ? ((domCount / grandTotalAll) * 100).toFixed(1) : '0.0';
+      document.getElementById('stat-dominant-phylum').textContent = domPhylum;
+      document.getElementById('stat-dominant-share').textContent = `${domCount.toLocaleString()} ตัว (${domPct}%)`;
+
+      // Render Read-Only Table
       const onlyFound = document.getElementById('summary-only-found').checked;
       const grouped = getGroupedSortedRows(onlyFound);
       const tbody = document.getElementById('summary-tbody');
@@ -1441,7 +1818,7 @@
       let html = '';
       const siteTotals = [0, 0, 0, 0, 0];
       const siteRichness = [0, 0, 0, 0, 0];
-      let totalActiveTaxa = 0;
+      let totalDisplayedTaxa = 0;
 
       PHYLUM_ORDER.forEach(phy => {
         const list = grouped[phy];
@@ -1463,12 +1840,16 @@
             siteTotals[i] += c[i];
             if (c[i] > 0) siteRichness[i]++;
           }
-          if (rowSum > 0) totalActiveTaxa++;
+          if (rowSum > 0) totalDisplayedTaxa++;
 
           html += `
             <tr class="hover:bg-slate-50/90 transition">
-              <td class="py-2.5 px-4 font-sans font-semibold italic text-slate-900 sticky left-0 bg-white z-10 border-r border-slate-100">
-                ${escapeHtml(r.taxon)}
+              <td class="py-2.5 px-4 font-sans sticky left-0 bg-white z-10 border-r border-slate-100">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-semibold italic text-slate-900">${escapeHtml(r.taxon)}</span>
+                  ${r.isCustom ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 border border-sky-200">เพิ่มใหม่</span>` : ''}
+                </div>
+                ${r.description ? `<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(r.description)}</p>` : ''}
               </td>
               ${c.map(val => `
                 <td class="py-2.5 px-2.5 text-center ${val > 0 ? 'font-bold text-slate-900 bg-emerald-50/30' : 'text-slate-300'}">
@@ -1505,14 +1886,14 @@
           <td class="py-3 px-3 text-center bg-emerald-100 text-emerald-900">${grandTotal.toLocaleString()}</td>
         </tr>
         <tr class="bg-slate-200/70 text-slate-800">
-          <td class="py-2.5 px-4 font-sans sticky left-0 bg-slate-200 z-10">จำนวนชนิดที่พบ (Taxa Richness)</td>
+          <td class="py-2.5 px-4 font-sans sticky left-0 bg-slate-200 z-10">จำนวนชนิดที่พบ (Taxa Richness, S)</td>
           ${siteRichness.map(v => `<td class="py-2.5 px-2.5 text-center">${v}</td>`).join('')}
-          <td class="py-2.5 px-3 text-center bg-slate-300/70">${totalActiveTaxa}</td>
+          <td class="py-2.5 px-3 text-center bg-slate-300/70">${totalDisplayedTaxa}</td>
         </tr>
       `;
     }
 
-    function buildSummaryRowsMatrix() {
+    function buildExportMatrix() {
       const onlyFound = document.getElementById('summary-only-found').checked;
       const grouped = getGroupedSortedRows(onlyFound);
       const matrix = [];
@@ -1525,7 +1906,8 @@
         'จุดที่ 3 โซน D (หลังสหกรณ์)',
         'จุดที่ 4 โซน M (KU HOME)',
         'จุดที่ 5 โซน Food Truck',
-        'รวมทั้งหมด'
+        'รวมทั้งหมด',
+        'Description'
       ]);
 
       const siteTotals = [0, 0, 0, 0, 0];
@@ -1541,19 +1923,19 @@
             if (c[i] > 0) siteRichness[i]++;
           }
           if (sum > 0) totalSpecies++;
-          matrix.push([phy, r.taxon, ...c, sum]);
+          matrix.push([phy, r.taxon, ...c, sum, r.description || '']);
         });
       });
 
       const grandTotal = siteTotals.reduce((a, b) => a + b, 0);
-      matrix.push(['', 'รวมจำนวนตัวทั้งหมด (Total Count)', ...siteTotals, grandTotal]);
-      matrix.push(['', 'จำนวนชนิดที่พบ (Taxa Richness)', ...siteRichness, totalSpecies]);
+      matrix.push(['', 'รวมจำนวนตัวทั้งหมด (Total Count)', ...siteTotals, grandTotal, '']);
+      matrix.push(['', 'จำนวนชนิดที่พบ (Taxa Richness)', ...siteRichness, totalSpecies, '']);
 
       return matrix;
     }
 
     function downloadSummaryCSV() {
-      const matrix = buildSummaryRowsMatrix();
+      const matrix = buildExportMatrix();
       if (matrix.length <= 3) {
         showToast('ยังไม่มีข้อมูลสำหรับดาวน์โหลด');
         return;
@@ -1574,11 +1956,11 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('ดาวน์โหลดไฟล์ Excel (.csv) เรียบร้อยแล้ว');
+      showToast('ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว (เปิดใน Excel ได้ทันที)');
     }
 
     function copySummaryToClipboard() {
-      const matrix = buildSummaryRowsMatrix();
+      const matrix = buildExportMatrix();
       if (matrix.length <= 3) {
         showToast('ยังไม่มีข้อมูลสำหรับคัดลอก');
         return;
@@ -1593,14 +1975,14 @@
       textarea.select();
       try {
         document.execCommand('copy');
-        showToast('คัดลอกตารางลงคลิปบอร์ดแล้ว! เปิด Excel/Sheets แล้วกด Ctrl+V ได้ทันที');
+        showToast('คัดลอกตารางลงคลิปบอร์ดแล้ว! เปิด Excel หรือ Google Sheets แล้วกด Ctrl+V ได้ทันที');
       } catch (err) {
-        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดดาวน์โหลด .csv แทน');
+        showToast('ไม่สามารถคัดลอกได้ กรุณากดปุ่มดาวน์โหลด CSV แทน');
       }
       document.body.removeChild(textarea);
     }
 
-    // ==================== 10. TOAST & HELPERS ====================
+    // ==================== 10. TOAST & ESCAPE HELPERS ====================
     let toastTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -1641,15 +2023,14 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      // Load local cache first if available so screen renders instantly
       loadLocalCache();
       renderPhylumFilterBar();
       renderAllUI();
 
-      // Sync with Google Sheets backend (will auto-seed 238 counts if sheet is empty)
+      // Fetch live state from Google Sheets
       fetchFromServer(true);
 
-      // Background auto-refresh every 15 seconds when idle
+      // Periodic background sync every 15 seconds when queue is idle
       setInterval(() => {
         fetchFromServer(true);
       }, 15000);
