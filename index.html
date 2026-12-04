@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhytoTeam Hub v5.2 — ระบบนับ คัดแยก และวิเคราะห์ดัชนีแพลงก์ตอนพืช (มก. บางเขน)</title>
+  <title>PhytoTeam Hub v5.3 — ระบบนับ คัดแยก และวิเคราะห์ดัชนีแพลงก์ตอนพืช (มก. บางเขน)</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -21,7 +21,6 @@
       --orange-bg: #fffbeb;
       --red: #dc2626;
       --red-bg: #fef2f2;
-      --purple: #7c3aed;
       --radius: 12px;
     }
 
@@ -324,20 +323,20 @@
       border-color: var(--dark);
     }
 
-    /* Cards Grid */
+    /* 2-Column Cards Grid */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
-    @media (max-width: 520px) {
+    @media (max-width: 840px) {
       .cards-grid { grid-template-columns: 1fr; }
     }
     .genus-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -347,27 +346,28 @@
     .genus-top {
       display: flex;
       justify-content: space-between;
-      gap: 12px;
+      align-items: flex-start;
+      gap: 14px;
     }
     .genus-info { flex: 1; min-width: 0; }
     .genus-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       margin-bottom: 6px;
     }
     .genus-name {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       font-style: italic;
       color: var(--dark);
       margin: 0;
     }
     .phylum-tag {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 6px;
     }
     .tag-cyano { background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc; }
@@ -387,28 +387,30 @@
       border-radius: 6px;
     }
     .genus-desc {
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--muted);
       margin: 0;
+      line-height: 1.5;
     }
 
-    /* SVG Illustration Box */
+    /* Classic Detailed Blueprint SVG Box */
     .svg-box {
-      width: 112px;
+      width: 136px;
+      min-height: 108px;
       flex-shrink: 0;
       border-radius: 10px;
-      padding: 6px;
+      padding: 7px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      border: 1px solid rgba(0,0,0,0.08);
+      border: 1px solid rgba(0,0,0,0.09);
     }
     .svg-caption {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.25;
       margin-top: 4px;
       word-break: break-word;
     }
@@ -417,7 +419,7 @@
     .taxa-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
     .taxon-row {
       display: flex;
@@ -428,7 +430,7 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 9px;
-      padding: 7px 10px;
+      padding: 8px 12px;
     }
     .taxon-row.has-count {
       background: var(--green-bg);
@@ -438,10 +440,10 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
     .taxon-label {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
       font-style: italic;
     }
@@ -452,8 +454,8 @@
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 11.5px;
+      padding: 3px 9px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text);
       text-decoration: none;
@@ -464,8 +466,8 @@
       color: var(--red);
       border: 1px solid #fecaca;
       border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 11.5px;
+      padding: 3px 9px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -474,19 +476,19 @@
     .counter-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
     .site-now-label {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
       font-weight: 600;
     }
     .count-badge {
-      min-width: 28px;
+      min-width: 30px;
       text-align: center;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: #e2e8f0;
       color: var(--dark);
@@ -496,12 +498,12 @@
       color: #fff;
     }
     .btn-step {
-      width: 34px;
-      height: 32px;
+      width: 36px;
+      height: 34px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: #fff;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -510,11 +512,11 @@
     }
     .btn-step:hover { background: #f1f5f9; }
     .btn-step.plus {
-      width: 42px;
+      width: 46px;
       background: var(--green);
       border-color: var(--green);
       color: #fff;
-      font-size: 15px;
+      font-size: 15.5px;
     }
     .btn-step.plus:hover { background: #047857; }
 
@@ -653,10 +655,12 @@
     .modal-card {
       background: #fff;
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       border-radius: 14px;
       padding: 20px;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .form-group {
       margin-bottom: 12px;
@@ -673,6 +677,30 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 14px;
+    }
+    .auto-preview-panel {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .auto-status-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #15803d;
+      margin-bottom: 4px;
+    }
+    .auto-status-pill.fallback {
+      background: #e0f2fe;
+      color: #0369a1;
     }
     .modal-actions {
       display: flex;
@@ -691,7 +719,7 @@
         <div class="brand">
           <div class="brand-icon">🔬</div>
           <div>
-            <h1 class="brand-title">PhytoTeam Hub v5.2 — ระบบนับ คัดแยก และวิเคราะห์ดัชนีแพลงก์ตอนพืช (มก. บางเขน)</h1>
+            <h1 class="brand-title">PhytoTeam Hub v5.3 — ระบบนับ คัดแยก และวิเคราะห์ดัชนีแพลงก์ตอนพืช (มก. บางเขน)</h1>
             <div class="sync-bar">
               <span id="syncStatusBadge" class="badge-sync">● ซิงก์แล้ว</span>
               <button class="btn-mini" onclick="fetchRemoteData(true)">🔄 ซิงก์ข้อมูลล่าสุด</button>
@@ -793,15 +821,15 @@
 
         <div class="info-callout">
           <strong>หลักการคำนวณตามเงื่อนไขห้องปฏิบัติการ:</strong>
-          แต่ละจุดสุ่มนับ 1 ซ้ำ รวม <strong>100 ช่อง</strong> (ต้นบ่อ 50 ช่อง + ปลายบ่อ 50 ช่อง) และ <strong>คูณ 3 ($\times 3$)</strong> เพื่อปรับเทียบเท่าการนับ 3 ซ้ำ ($300\text{ ช่อง/จุด}$)
-          โดยคำนวณความหนาแน่นจากน้ำกรอง $20\text{ L}$ ด้วยสูตร:
+          แต่ละจุดสุ่มนับ 1 ซ้ำ รวม <strong>100 ช่อง</strong> (ต้นบ่อ 50 ช่อง + ปลายบ่อ 50 ช่อง) และ <strong>คูณ 3 (×3)</strong> เพื่อปรับเทียบเท่าการนับ 3 ซ้ำ (300 ช่อง/จุด)
+          โดยคำนวณความหนาแน่นจากน้ำกรอง 20 L ด้วยสูตร:
           <code>Density (units/L) = (ยอดดิบ × 3) × (1,000 / 300) × V_conc / 20 = ยอดดิบ × (V_conc / 2)</code>
         </div>
 
         <!-- V_conc Inputs -->
         <div style="margin-bottom:18px;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-            <strong style="font-size:14px;">1. กำหนดปริมาตรน้ำเข้มข้นในขวดตัวอย่าง ($V_{\text{conc}}$, หน่วย mL) — สำหรับคำนวณ units/L:</strong>
+            <strong style="font-size:14px;">1. กำหนดปริมาตรน้ำเข้มข้นในขวดตัวอย่าง (V_conc, หน่วย mL) — สำหรับคำนวณ units/L:</strong>
             <button class="btn-mini" style="background:#f8fafc; color:var(--dark); border-color:var(--border);" onclick="applySameVconc()">ใช้ค่าเดียวกับจุดที่ 1 ทุกช่อง</button>
           </div>
           <div class="vconc-grid" id="vconcGrid"></div>
@@ -840,19 +868,19 @@
         <div class="formula-grid">
           <div class="formula-box">
             <strong>• ดัชนีความมากชนิด (Margalef, d):</strong><br>
-            $d = (S - 1) / \ln(N_{3\text{rep}})$ โดย $N_{3\text{rep}} = \text{ยอดดิบ} \times 3$
+            d = (S - 1) / ln(N<sub>3rep</sub>) โดย N<sub>3rep</sub> = ยอดดิบ × 3
           </div>
           <div class="formula-box">
             <strong>• ดัชนีความหลากหลาย (Shannon-Wiener, H'):</strong><br>
-            $H' = -\sum p_i \ln(p_i)$ โดย $p_i = n_i / N$
+            H' = -∑ p<sub>i</sub> ln(p<sub>i</sub>) โดย p<sub>i</sub> = n<sub>i</sub> / N
           </div>
           <div class="formula-box">
             <strong>• ดัชนีความเท่าเทียม (Pielou's Evenness, E):</strong><br>
-            $E = H' / \ln(S)$ (ค่าเข้าใกล้ 1 = กระจายตัวสม่ำเสมอ)
+            E = H' / ln(S) (ค่าเข้าใกล้ 1 = กระจายตัวสม่ำเสมอ)
           </div>
           <div class="formula-box">
             <strong>• ดัชนีความคล้ายคลึง (Sørensen, I<sub>s</sub>):</strong><br>
-            $I_s = [2b / (c + d)] \times 100$ เทียบชนิดร่วมก่อน–หลังงาน
+            I<sub>s</sub> = [2b / (c + d)] × 100 เทียบชนิดร่วมก่อน–หลังงาน
           </div>
         </div>
       </div>
@@ -862,7 +890,7 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title" id="densityTableTitle">3. ตารางความหนาแน่นแพลงก์ตอนพืชรายชนิด (units/L)</h2>
-            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">คำนวณจากยอดนับดิบ $\times (V_{\text{conc}} / 2)$ ตามปริมาตรขวดตัวอย่างของแต่ละจุด</div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">คำนวณจากยอดนับดิบ × (V_conc / 2) ตามปริมาตรขวดตัวอย่างของแต่ละจุด</div>
           </div>
         </div>
         <div class="table-wrap">
@@ -885,13 +913,29 @@
     </section>
   </main>
 
-  <!-- Add New Taxon Modal -->
+  <!-- Add New Taxon Modal with Live Auto-Detect & Icon Preview -->
   <div id="addModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 style="margin:0 0 12px; font-size:17px;">+ เพิ่มแพลงก์ตอนพืชชนิดใหม่เข้าระบบกลาง</h3>
+
       <div class="form-group">
-        <label>หมวดหมู่ (Phylum)</label>
-        <select id="newPhylumInput" class="form-control">
+        <label>1. พิมพ์ชื่อสกุลหรือชนิดวิทยาศาสตร์ (ระบบตรวจจับ Phylum และไอคอนให้อัตโนมัติ)</label>
+        <input type="text" id="newTaxonInput" class="form-control" placeholder="เช่น Ankistrodesmus sp., Spirogyra sp., Pinnularia sp..." oninput="handleNewTaxonInput()" />
+      </div>
+
+      <!-- Live Auto Preview Box -->
+      <div class="auto-preview-panel">
+        <div id="modalPreviewSvgBox"></div>
+        <div style="flex:1; min-width:0;">
+          <span id="modalAutoBadge" class="auto-status-pill fallback">✨ ระบบเลือกไอคอนอัตโนมัติตาม Phylum</span>
+          <div id="modalPreviewTitle" style="font-size:15px; font-weight:800; font-style:italic; color:var(--dark);">ตัวอย่างการ์ดที่จะสร้าง</div>
+          <div id="modalPreviewDesc" style="font-size:12.5px; color:var(--muted); margin-top:2px;">พิมพ์ชื่อสกุลด้านบนเพื่อตรวจจับหมวดหมู่และจุดสังเกตอัตโนมัติ</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>2. หมวดหมู่ (Phylum — ปรับอัตโนมัติเมื่อรู้จักชื่อสกุล หรือเลือกเปลี่ยนเองได้)</label>
+        <select id="newPhylumInput" class="form-control" onchange="handleManualPhylumChange()">
           <option value="Phylum Cyanobacteria">Phylum Cyanobacteria (สีเขียวแกมน้ำเงิน)</option>
           <option value="Phylum Chlorophyta">Phylum Chlorophyta (สาหร่ายสีเขียว)</option>
           <option value="Phylum Charophyta">Phylum Charophyta (เดสมิดส์ / สาหร่ายไฟ)</option>
@@ -900,18 +944,17 @@
           <option value="Phylum Dinophyta">Phylum Dinophyta (ไดโนแฟลกเจลเลต)</option>
         </select>
       </div>
+
       <div class="form-group">
-        <label>ชื่อสกุลหรือชนิด (เช่น Ankistrodesmus sp. หรือ Phacus orbicularis)</label>
-        <input type="text" id="newTaxonInput" class="form-control" placeholder="พิมพ์ชื่อวิทยาศาสตร์..." />
+        <label>3. คำอธิบายลักษณะ / จุดสังเกต (เติมอัตโนมัติหากมีในฐานข้อมูล หรือพิมพ์เพิ่มเอง)</label>
+        <input type="text" id="newDescInput" class="form-control" placeholder="ระบุลักษณะเด่นที่เห็นใต้กล้อง..." oninput="userEditedDesc = true; updateModalPreview();" />
       </div>
+
       <div class="form-group">
-        <label>คำอธิบายลักษณะ / จุดสังเกต (เพื่อให้เพื่อนในทีมจำได้ตรงกัน)</label>
-        <input type="text" id="newDescInput" class="form-control" placeholder="เช่น เซลล์เรียวยาวคล้ายเข็มรวมเป็นกระจุก สีเขียว..." />
-      </div>
-      <div class="form-group">
-        <label id="newInitCountLabel">จำนวนที่นับได้ในจุดปัจจุบัน (100 ช่อง)</label>
+        <label id="newInitCountLabel">4. จำนวนที่นับได้ในจุดปัจจุบัน (100 ช่อง)</label>
         <input type="number" id="newInitCountInput" class="form-control" value="1" min="0" />
       </div>
+
       <div class="modal-actions">
         <button class="btn-outline" onclick="closeAddModal()">ยกเลิก</button>
         <button class="btn-primary" onclick="submitNewTaxon()">บันทึกและซิงก์เข้าระบบ</button>
@@ -940,76 +983,120 @@
     ];
 
     const PHYLUM_META = {
-      "Phylum Cyanobacteria": { short: "Cyanobacteria", tagClass: "tag-cyano", bg: "#ecfeff", stroke: "#0891b2", fill: "#cffafe", caption: "สีเขียวแกมน้ำเงิน" },
-      "Phylum Euglenophyta": { short: "Euglenophyta", tagClass: "tag-eugleno", bg: "#f0fdf4", stroke: "#16a34a", fill: "#dcfce7", caption: "ยูกลีนอยด์" },
-      "Phylum Chlorophyta": { short: "Chlorophyta", tagClass: "tag-chloro", bg: "#ecfdf5", stroke: "#059669", fill: "#d1fae5", caption: "สาหร่ายสีเขียว" },
-      "Phylum Charophyta": { short: "Charophyta", tagClass: "tag-charo", bg: "#f7fee7", stroke: "#65a30d", fill: "#ecfccb", caption: "เดสมิดส์" },
-      "Phylum Bacillariophyta": { short: "Bacillariophyta", tagClass: "tag-bacillario", bg: "#fffbeb", stroke: "#d97706", fill: "#fef3c7", caption: "ไดอะตอม" },
-      "Phylum Dinophyta": { short: "Dinophyta", tagClass: "tag-dino", bg: "#f3e8ff", stroke: "#7c3aed", fill: "#ede9fe", caption: "ไดโนแฟลกเจลเลต" }
+      "Phylum Cyanobacteria": { short: "Cyanobacteria", tagClass: "tag-cyano", bg: "#ecfeff", stroke: "#0e7490", fill: "#cffafe", caption: "สีเขียวแกมน้ำเงิน" },
+      "Phylum Euglenophyta": { short: "Euglenophyta", tagClass: "tag-eugleno", bg: "#f0fdf4", stroke: "#15803d", fill: "#dcfce7", caption: "ยูกลีนอยด์" },
+      "Phylum Chlorophyta": { short: "Chlorophyta", tagClass: "tag-chloro", bg: "#ecfdf5", stroke: "#047857", fill: "#d1fae5", caption: "สาหร่ายสีเขียว" },
+      "Phylum Charophyta": { short: "Charophyta", tagClass: "tag-charo", bg: "#f7fee7", stroke: "#4d7c0f", fill: "#ecfccb", caption: "เดสมิดส์" },
+      "Phylum Bacillariophyta": { short: "Bacillariophyta", tagClass: "tag-bacillario", bg: "#fffbeb", stroke: "#b45309", fill: "#fef3c7", caption: "ไดอะตอม" },
+      "Phylum Dinophyta": { short: "Dinophyta", tagClass: "tag-dino", bg: "#f3e8ff", stroke: "#6d28d9", fill: "#ede9fe", caption: "ไดโนแฟลกเจลเลต" }
     };
 
-    const GENUS_DESCRIPTIONS = {
-      "Anabaena": "สายเซลล์กลมต่อกันคล้ายสร้อยลูกปัด มักพบเซลล์พิเศษขนาดใหญ่ (Heterocyst) คั่นในสาย",
-      "Cylindrospermopsis": "เส้นสายตรงหรือโค้งเล็กน้อย ปลายเรียวแหลม มักมีเซลล์รูปกรวยอยู่ที่ปลายสุดของสาย",
-      "Geitlerinema": "เส้นสายขนาดเล็กมาก เรียวยาวตรง ไม่มีปลอกหุ้มชัดเจน เซลล์ต่อกันเป็นทรงกระบอกยาว",
-      "Merismopedia": "เซลล์กลมขนาดเล็กเรียงตัวเป็นแถวแนวตั้งและแนวนอนคล้ายแผ่นตารางสี่เหลี่ยมแบนในวุ้นใส",
-      "Microcystis": "กลุ่มเซลล์กลมขนาดเล็กจำนวนมากอัดแน่นรวมกันเป็นก้อนในเมือกใส รูปร่างก้อนไม่แน่นอน",
-      "Oscillatoria": "เส้นสายตรงยาวไม่แตกแขนง เซลล์สั้นแบนเรียงซ้อนกันเป็นท่อน ปลายสายมนหรือโค้งเล็กน้อย",
-      "Planktolyngbya": "เส้นสายเดี่ยวเรียวยาวมาก มีปลอกใสบางๆ หุ้มรอบสาย มักลอยเดี่ยวในมวลน้ำ",
-      "Pseudanabaena": "เส้นสายสั้นๆ มีรอยคอดลึกชัดเจนระหว่างรอยต่อของแต่ละเซลล์ คล้ายข้อต่อ",
-      "Spirulina": "เส้นสายบิดเป็นเกลียวสม่ำเสมอคล้ายสปริง ไม่มีผนังกั้นเซลล์ให้เห็นชัดเจนภายใต้กล้องแสง",
-      "Anisonema": "แฟลกเจลเลตไม่มีสี ลำตัวรีแบนแข็ง มีร่องตามยาวและมีแส้ 2 เส้น (เส้นหนึ่งลากไปด้านหลัง)",
-      "Euglena": "ลำตัวทรงกระสวยยืดหยุ่นเปลี่ยนรูปได้ มักพบจุดตาสีแดง (Eyespot) ใกล้ส่วนหัวและคลอโรพลาสต์สีเขียว",
-      "Lepocinclis": "ลำตัวทรงกลมหรือทรงไข่ผนังแข็งไม่เปลี่ยนรูป ผิวมีลายเส้นเกลียว มักมีติ่งแหลมสั้นที่ปลายท้าย",
-      "Menoidium": "แฟลกเจลเลตไม่มีสี ลำตัวโค้งงอคล้ายพระจันทร์เสี้ยวหรือกล้วยหอม ผนังแข็ง ปลายหัวเรียว",
-      "Phacus": "ลำตัวแบนแข็งคล้ายใบไม้หรือเหรียญ ผิวมีร่องตามยาว มักมีหางแหลมตรงหรือโค้งงอที่ปลายท้าย",
-      "Strombomonas": "เซลล์อยู่ในปลอกแข็งผิวเรียบหรือขรุขระเล็กน้อย คอปลอกยื่นยาวเป็นทรงกระบอกชัดเจน",
-      "Trachelomonas": "เซลล์ห่อหุ้มด้วยปลอกแข็งทรงกลมหรือรี สีน้ำตาลแดงหรือน้ำตาลเข้ม ผิวเรียบหรือมีหนามสั้น",
-      "Actinastrum": "โคโลนี 4–8 เซลล์ทรงกระบอกเรียว พุ่งออกจากจุดศูนย์กลางเป็นแฉก 3 มิติคล้ายดาว",
-      "Carteria": "เซลล์เดี่ยวทรงกลมหรือรี มีแส้ (Flagella) 4 เส้นที่ปลายหัว คลอโรพลาสต์รูปถ้วยขนาดใหญ่",
-      "Chlorella": "เซลล์เดี่ยวทรงกลมขนาดเล็ก ผนังเรียบ ไม่มีแส้ ภายในมีคลอโรพลาสต์รูปถ้วยสีเขียวสด",
-      "Coelastrum": "โคโลนีทรงกลมกลวง ประกอบด้วยเซลล์กลมหรือหลายเหลี่ยมเชื่อมติดกันคล้ายลูกฟุตบอล",
-      "Dimorphococcus": "กลุ่มเซลล์ 4 เซลล์เชื่อมกันด้วยก้านเมือกใส โดยเซลล์คู่ในและคู่นอกมีรูปร่างต่างกัน",
-      "Eudorina": "โคโลนีทรงกลมหรือรีในวุ้นใส มีเซลล์กลมมีแส้ 16–32 เซลล์เรียงตัวห่างกันบริเวณผิวรอบนอก",
-      "Pandorina": "โคโลนีทรงกลมหรือรี มีเซลล์รูปกรวย 8–16 เซลล์เบียดชิดกันแน่นตรงกลางก้อนวุ้นใส",
-      "Pediastrum": "โคโลนีแบนวงกลมคล้ายเฟืองจักร เซลล์ขอบนอกมีแฉกแหลมยื่นออก 1–2 แฉกต่อเซลล์",
-      "Quadricoccus": "กลุ่มเซลล์ทรงรี 4 เซลล์เรียงตัวรอบเศษผนังเซลล์แม่ที่แผ่ออกเป็นรูปกากบาท",
-      "Scenedesmus": "โคโลนี 2, 4 หรือ 8 เซลล์เรียงต่อกันเป็นแถวตรงหรือซิกแซก เซลล์ริมมักมีหนามยาวที่มุม",
-      "Tetraedron": "เซลล์เดี่ยวแบนรูปสามเหลี่ยม สี่เหลี่ยม หรือหลายแฉก มุมแต่ละด้านมักมีหนามสั้น",
-      "Volvox": "โคโลนีทรงกลมขนาดใหญ่ (มองเห็นได้ด้วยตาเปล่า) ประกอบด้วยเซลล์นับพันเรียงที่ผิวและมีลูกโคโลนีข้างใน",
-      "Closterium": "เซลล์เดี่ยวเรียวยาวโค้งงอคล้ายพระจันทร์เสี้ยว ปลายเรียวแหลมทั้งสองข้าง มีช่องว่างตรงกลางเซลล์",
-      "Cosmarium": "เซลล์เดี่ยวแบ่งครึ่งซ้ายขวาสมมาตร โดยมีรอยคอดเว้าลึกตรงกลาง (Isthmus) ผิวเรียบหรือมีตุ่ม",
-      "Staurastrum": "เซลล์แบ่งครึ่งสมมาตร เมื่อมองจากด้านบนจะเห็นเป็นแฉกสามเหลี่ยมหรือหลายแฉกยื่นออก",
-      "Aulacoseira": "ไดอะตอมทรงกระบอกต่อกันเป็นสายยาวคล้ายข้อไม้ไผ่ มีหนามเล็กๆ เชื่อมระหว่างรอยต่อเซลล์",
-      "Cyclotella": "ไดอะตอมทรงกลมแบนคล้ายตลับยา ขอบนอกมีลายขีดรัศมี ส่วนตรงกลางเรียบหรือมีจุดกระจาย",
-      "Gyrosigma": "ไดอะตอมเรียวยาวโค้งบิดเป็นรูปตัว S (Sigmoid) ทั้งลำตัวและร่องกลางเซลล์",
-      "Navicula": "ไดอะตอมทรงกระสวยหรือทรงเรือสมมาตร ปลายเรียวแหลม มีร่องตรงกลางตามแนวยาว",
-      "Nitzschia": "ไดอะตอมทรงเข็มหรือกระสวยเรียวยาว ปลายแหลม มีแนวจุด (Keel puncta) ชิดขอบด้านใดด้านหนึ่ง",
-      "Pinnularia": "ไดอะตอมทรงขอบขนานปลายมน มีแถบขีดหยาบ (Alveoli) เรียงขวางลำตัวชัดเจน",
-      "Synedra": "ไดอะตอมทรงเข็มเรียวยาวมาก มักอยู่เดี่ยวหรือรวมกันเป็นกระจุกคล้ายพัด",
-      "Ceratium": "ไดโนแฟลกเจลเลตขนาดใหญ่ มีเขาแหลมยื่นยาว 3–4 แฉกชัดเจน เปลือกเป็นแผ่นเกราะมีร่องกลาง",
-      "Peridinium": "ไดโนแฟลกเจลเลตทรงกลมหรือห้าเหลี่ยมสีน้ำตาลทอง เปลือกเป็นแผ่นเกราะหนา มีร่องคาดกลางลำตัว"
+    /* Expanded Taxonomic Auto-Detect Knowledge Base (80+ Freshwater Genera) */
+    const AUTO_TAXA_KB = {
+      // Cyanobacteria
+      "anabaena": { phylum: "Phylum Cyanobacteria", desc: "สายเซลล์กลมต่อกันคล้ายสร้อยลูกปัด มักพบเซลล์พิเศษขนาดใหญ่ (Heterocyst) คั่นในสาย" },
+      "dolichospermum": { phylum: "Phylum Cyanobacteria", desc: "สายเซลล์กลมคล้ายสร้อยลูกปัด ลอยอิสระ มี Heterocyst และ Akinete คั่นในสาย" },
+      "cylindrospermopsis": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายตรงหรือโค้งเล็กน้อย ปลายเรียวแหลม มักมีเซลล์รูปกรวยอยู่ที่ปลายสุดของสาย" },
+      "raphidiopsis": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายเรียวยาว ปลายเรียวแหลมคล้ายเข็มทั้งสองข้าง ไม่มี Heterocyst" },
+      "geitlerinema": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายขนาดเล็กมาก เรียวยาวตรง ไม่มีปลอกหุ้มชัดเจน เซลล์ต่อกันเป็นทรงกระบอกยาว" },
+      "merismopedia": { phylum: "Phylum Cyanobacteria", desc: "เซลล์กลมขนาดเล็กเรียงตัวเป็นแถวแนวตั้งและแนวนอนคล้ายแผ่นตารางสี่เหลี่ยมแบนในวุ้นใส" },
+      "microcystis": { phylum: "Phylum Cyanobacteria", desc: "กลุ่มเซลล์กลมขนาดเล็กจำนวนมากอัดแน่นรวมกันเป็นก้อนในเมือกใส รูปร่างก้อนไม่แน่นอน" },
+      "oscillatoria": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายตรงยาวไม่แตกแขนง เซลล์สั้นแบนเรียงซ้อนกันเป็นท่อน ปลายสายมนหรือโค้งเล็กน้อย" },
+      "planktothrix": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายเดี่ยวตรงยาว ไม่มีปลอกหุ้มชัดเจน มักพบเม็ดแก๊ส (Aerotopes) กระจายในเซลล์" },
+      "planktolyngbya": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายเดี่ยวเรียวยาวมาก มีปลอกใสบางๆ หุ้มรอบสาย มักลอยเดี่ยวในมวลน้ำ" },
+      "lyngbya": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายขนาดใหญ่ มีปลอกหนาแข็งใสหรือสีเหลืองน้ำตาลหุ้มรอบสายชัดเจน" },
+      "pseudanabaena": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายสั้นๆ มีรอยคอดลึกชัดเจนระหว่างรอยต่อของแต่ละเซลล์ คล้ายข้อต่อ" },
+      "spirulina": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายบิดเป็นเกลียวสม่ำเสมอคล้ายสปริง ไม่มีผนังกั้นเซลล์ให้เห็นชัดเจนภายใต้กล้องแสง" },
+      "arthrospira": { phylum: "Phylum Cyanobacteria", desc: "เส้นสายบิดเป็นเกลียวขนาดใหญ่ มองเห็นผนังกั้นระหว่างเซลล์ได้ชัดเจน" },
+      "aphanocapsa": { phylum: "Phylum Cyanobacteria", desc: "กลุ่มเซลล์กลมขนาดเล็กกระจายตัวห่างๆ อย่างไม่เป็นระเบียบในก้อนวุ้นใส" },
+      "chroococcus": { phylum: "Phylum Cyanobacteria", desc: "เซลล์กลมหรือครึ่งวงกลมอยู่รวมกันเป็นกลุ่ม 2–4 เซลล์ ล้อมรอบด้วยชั้นเมือกใสหนา" },
+      "nostoc": { phylum: "Phylum Cyanobacteria", desc: "สายเซลล์กลมคล้ายลูกปัดขดพันกันหนาแน่นอยู่ภายในก้อนวุ้นทรงกลมหรือก้อนเมือก" },
+
+      // Euglenophyta
+      "anisonema": { phylum: "Phylum Euglenophyta", desc: "แฟลกเจลเลตไม่มีสี ลำตัวรีแบนแข็ง มีร่องตามยาวและมีแส้ 2 เส้น (เส้นหนึ่งลากไปด้านหลัง)" },
+      "euglena": { phylum: "Phylum Euglenophyta", desc: "ลำตัวทรงกระสวยยืดหยุ่นเปลี่ยนรูปได้ มักพบจุดตาสีแดง (Eyespot) ใกล้ส่วนหัวและคลอโรพลาสต์สีเขียว" },
+      "lepocinclis": { phylum: "Phylum Euglenophyta", desc: "ลำตัวทรงกลมหรือทรงไข่ผนังแข็งไม่เปลี่ยนรูป ผิวมีลายเส้นเกลียว มักมีติ่งแหลมสั้นที่ปลายท้าย" },
+      "menoidium": { phylum: "Phylum Euglenophyta", desc: "แฟลกเจลเลตไม่มีสี ลำตัวโค้งงอคล้ายพระจันทร์เสี้ยวหรือกล้วยหอม ผนังแข็ง ปลายหัวเรียว" },
+      "phacus": { phylum: "Phylum Euglenophyta", desc: "ลำตัวแบนแข็งคล้ายใบไม้หรือเหรียญ ผิวมีร่องตามยาว มักมีหางแหลมตรงหรือโค้งงอที่ปลายท้าย" },
+      "strombomonas": { phylum: "Phylum Euglenophyta", desc: "เซลล์อยู่ในปลอกแข็งผิวเรียบหรือขรุขระเล็กน้อย คอปลอกยื่นยาวเป็นทรงกระบอกชัดเจน" },
+      "trachelomonas": { phylum: "Phylum Euglenophyta", desc: "เซลล์ห่อหุ้มด้วยปลอกแข็งทรงกลมหรือรี สีน้ำตาลแดงหรือน้ำตาลเข้ม ผิวเรียบหรือมีหนามสั้น" },
+      "colacium": { phylum: "Phylum Euglenophyta", desc: "เซลล์รูปร่างคล้าย Euglena แต่เกาะติดกับก้านเมือกแตกแขนง (มักเกาะบนแพลงก์ตอนสัตว์)" },
+
+      // Chlorophyta
+      "actinastrum": { phylum: "Phylum Chlorophyta", desc: "โคโลนี 4–8 เซลล์ทรงกระบอกเรียว พุ่งออกจากจุดศูนย์กลางเป็นแฉก 3 มิติคล้ายดาว" },
+      "ankistrodesmus": { phylum: "Phylum Chlorophyta", desc: "เซลล์เรียวยาวแหลมคล้ายเข็ม ตรงหรือโค้งเล็กน้อย มักรวมกันเป็นมัดหรือกระจุกไขว้กัน" },
+      "monoraphidium": { phylum: "Phylum Chlorophyta", desc: "เซลล์เดี่ยวเรียวยาวคล้ายเข็มหรือพระจันทร์เสี้ยว ปลายเรียวแหลมทั้งสองข้าง ลอยเดี่ยว" },
+      "carteria": { phylum: "Phylum Chlorophyta", desc: "เซลล์เดี่ยวทรงกลมหรือรี มีแส้ (Flagella) 4 เส้นที่ปลายหัว คลอโรพลาสต์รูปถ้วยขนาดใหญ่" },
+      "chlamydomonas": { phylum: "Phylum Chlorophyta", desc: "เซลล์เดี่ยวทรงกลมหรือไข่ มีแส้ 2 เส้นที่ปลายหัว มีจุดตาสีแดงและคลอโรพลาสต์รูปถ้วย" },
+      "chlorella": { phylum: "Phylum Chlorophyta", desc: "เซลล์เดี่ยวทรงกลมขนาดเล็ก ผนังเรียบ ไม่มีแส้ ภายในมีคลอโรพลาสต์รูปถ้วยสีเขียวสด" },
+      "coelastrum": { phylum: "Phylum Chlorophyta", desc: "โคโลนีทรงกลมกลวง ประกอบด้วยเซลล์กลมหรือหลายเหลี่ยมเชื่อมติดกันคล้ายลูกฟุตบอล" },
+      "crucigenia": { phylum: "Phylum Chlorophyta", desc: "โคโลนีแบน 4 เซลล์ทรงสี่เหลี่ยมหรือสามเหลี่ยมเรียงชิดกันเป็นแผ่นสี่เหลี่ยมมีช่องเล็กตรงกลาง" },
+      "dictyosphaerium": { phylum: "Phylum Chlorophyta", desc: "กลุ่มเซลล์ทรงกลมหรือรี เชื่อมโยงกันเป็นกระจุกด้วยเส้นสายเมือกใสแตกแขนงจากตรงกลาง" },
+      "dimorphococcus": { phylum: "Phylum Chlorophyta", desc: "กลุ่มเซลล์ 4 เซลล์เชื่อมกันด้วยก้านเมือกใส โดยเซลล์คู่ในและคู่นอกมีรูปร่างต่างกัน" },
+      "eudorina": { phylum: "Phylum Chlorophyta", desc: "โคโลนีทรงกลมหรือรีในวุ้นใส มีเซลล์กลมมีแส้ 16–32 เซลล์เรียงตัวห่างกันบริเวณผิวรอบนอก" },
+      "golenkinia": { phylum: "Phylum Chlorophyta", desc: "เซลล์เดี่ยวทรงกลม มีหนามเรียวแหลมยาวแผ่ออกรอบตัวทุกทิศทางคล้ายเม่น" },
+      "kirchneriella": { phylum: "Phylum Chlorophyta", desc: "เซลล์โค้งงอคล้ายพระจันทร์เสี้ยวหรือเกือกม้า อยู่รวมกันเป็นกลุ่มในก้อนเมือกใส" },
+      "micractinium": { phylum: "Phylum Chlorophyta", desc: "กลุ่มเซลล์ทรงกลมเกาะกันเป็นก้อนปิรามิดหรือสี่เหลี่ยม ด้านนอกมีหนามเรียวยาวพุ่งออก" },
+      "oocystis": { phylum: "Phylum Chlorophyta", desc: "เซลล์ทรงรีหัวท้ายมน 2–8 เซลล์อยู่รวมกันภายในผนังเซลล์แม่ที่ขยายพองใสหุ้มรอบ" },
+      "pandorina": { phylum: "Phylum Chlorophyta", desc: "โคโลนีทรงกลมหรือรี มีเซลล์รูปกรวย 8–16 เซลล์เบียดชิดกันแน่นตรงกลางก้อนวุ้นใส" },
+      "pediastrum": { phylum: "Phylum Chlorophyta", desc: "โคโลนีแบนวงกลมคล้ายเฟืองจักร เซลล์ขอบนอกมีแฉกแหลมยื่นออก 1–2 แฉกต่อเซลล์" },
+      "quadricoccus": { phylum: "Phylum Chlorophyta", desc: "กลุ่มเซลล์ทรงรี 4 เซลล์เรียงตัวรอบเศษผนังเซลล์แม่ที่แผ่ออกเป็นรูปกากบาท" },
+      "scenedesmus": { phylum: "Phylum Chlorophyta", desc: "โคโลนี 2, 4 หรือ 8 เซลล์เรียงต่อกันเป็นแถวตรงหรือซิกแซก เซลล์ริมมักมีหนามยาวที่มุม" },
+      "desmodesmus": { phylum: "Phylum Chlorophyta", desc: "โคโลนี 2–8 เซลล์เรียงแถวตรง มีหนามยาวที่มุมเซลล์ริม (แยกจากกลุ่ม Scenedesmus ไม่มีหนาม)" },
+      "selenastrum": { phylum: "Phylum Chlorophyta", desc: "กลุ่มเซลล์โค้งงอเป็นเสี้ยวพระจันทร์แหลม 4–16 เซลล์หันด้านโค้งชนกันตรงกลาง" },
+      "tetraedron": { phylum: "Phylum Chlorophyta", desc: "เซลล์เดี่ยวแบนรูปสามเหลี่ยม สี่เหลี่ยม หรือหลายแฉก มุมแต่ละด้านมักมีหนามสั้น" },
+      "volvox": { phylum: "Phylum Chlorophyta", desc: "โคโลนีทรงกลมขนาดใหญ่ ประกอบด้วยเซลล์นับพันเรียงที่ผิวและมีลูกโคโลนีกลมอยู่ข้างใน" },
+
+      // Charophyta
+      "closterium": { phylum: "Phylum Charophyta", desc: "เซลล์เดี่ยวเรียวยาวโค้งงอคล้ายพระจันทร์เสี้ยว ปลายเรียวแหลมทั้งสองข้าง มีช่องว่างตรงกลางเซลล์" },
+      "cosmarium": { phylum: "Phylum Charophyta", desc: "เซลล์เดี่ยวแบ่งครึ่งซ้ายขวาสมมาตร โดยมีรอยคอดเว้าลึกตรงกลาง (Isthmus) ผิวเรียบหรือมีตุ่ม" },
+      "euastrum": { phylum: "Phylum Charophyta", desc: "เซลล์แบนแบ่งครึ่งสมมาตร มีรอยคอดกลางลึกและมีรอยเว้าตื้นตรงกลางปลายขั้วเซลล์ทั้งสองด้าน" },
+      "micrasterias": { phylum: "Phylum Charophyta", desc: "เซลล์แบนขนาดใหญ่คล้ายจานหยักลึก แบ่งครึ่งซ้ายขวาสมมาตร ขอบเซลล์แยกเป็นแฉกสวยงาม" },
+      "spirogyra": { phylum: "Phylum Charophyta", desc: "เส้นสายยาวไม่แตกแขนง ภายในเซลล์มีแถบคลอโรพลาสต์สีเขียวพันเป็นเกลียวสวยงามชัดเจน" },
+      "staurastrum": { phylum: "Phylum Charophyta", desc: "เซลล์แบ่งครึ่งสมมาตร เมื่อมองจากด้านบนจะเห็นเป็นแฉกสามเหลี่ยมหรือหลายแฉกยื่นออก" },
+      "staurodesmus": { phylum: "Phylum Charophyta", desc: "เซลล์แบ่งครึ่งสมมาตรคล้าย Staurastrum แต่แต่ละมุมมีหนามแหลมเดี่ยวยื่นออกชัดเจน" },
+
+      // Bacillariophyta
+      "aulacoseira": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงกระบอกต่อกันเป็นสายยาวคล้ายข้อไม้ไผ่ มีหนามเล็กๆ เชื่อมระหว่างรอยต่อเซลล์" },
+      "melosira": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงกระบอกสั้นหรือทรงกลมต่อกันเป็นสายยาว รอยต่อระหว่างเซลล์โค้งมน" },
+      "cyclotella": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงกลมแบนคล้ายตลับยา ขอบนอกมีลายขีดรัศมี ส่วนตรงกลางเรียบหรือมีจุดกระจาย" },
+      "stephanodiscus": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงกลมแบนคล้าย Cyclotella แต่มีวงหนามเล็กๆ เรียงรอบขอบจานชัดเจน" },
+      "cymbella": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงเสี้ยวส้มหรือเรือไม่สมมาตร ขอบด้านหนึ่งโค้งนูนมาก อีกด้านตรงหรือเว้า" },
+      "gomphonema": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงลิ่มหรือไม้เบสบอล (หัวใหญ่ท้ายเรียวแหลม) สมมาตรซ้ายขวาแต่ไม่สมมาตรหัวท้าย" },
+      "gyrosigma": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมเรียวยาวโค้งบิดเป็นรูปตัว S (Sigmoid) ทั้งลำตัวและร่องกลางเซลล์" },
+      "navicula": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงกระสวยหรือทรงเรือสมมาตร ปลายเรียวแหลม มีร่องตรงกลางตามแนวยาว" },
+      "nitzschia": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงเข็มหรือกระสวยเรียวยาว ปลายแหลม มีแนวจุด (Keel puncta) ชิดขอบด้านใดด้านหนึ่ง" },
+      "pinnularia": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงขอบขนานปลายมน มีแถบขีดหยาบ (Alveoli) เรียงขวางลำตัวชัดเจน" },
+      "surirella": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงไข่หรือทรงรองเท้าขนาดใหญ่ มีปีกหยักและร่องขีดหยาบเรียงรอบขอบเซลล์" },
+      "synedra": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงเข็มเรียวยาวมาก มักอยู่เดี่ยวหรือรวมกันเป็นกระจุกคล้ายพัด" },
+      "ulnaria": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงเข็มเรียวยาวมาก (แยกมาจากสกุล Synedra) ปลายมนหรือเรียวเล็กน้อย" },
+      "fragilaria": { phylum: "Phylum Bacillariophyta", desc: "ไดอะตอมทรงเข็มหรือกระสวยสั้น เรียงชิดติดกันด้านข้างเป็นแถบยาวคล้ายริบบิ้น" },
+
+      // Dinophyta
+      "ceratium": { phylum: "Phylum Dinophyta", desc: "ไดโนแฟลกเจลเลตขนาดใหญ่ มีเขาแหลมยื่นยาว 3–4 แฉกชัดเจน เปลือกเป็นแผ่นเกราะมีร่องกลาง" },
+      "peridinium": { phylum: "Phylum Dinophyta", desc: "ไดโนแฟลกเจลเลตทรงกลมหรือห้าเหลี่ยมสีน้ำตาลทอง เปลือกเป็นแผ่นเกราะหนา มีร่องคาดกลางลำตัว" },
+      "gymnodinium": { phylum: "Phylum Dinophyta", desc: "ไดโนแฟลกเจลเลตเปลือยไม่มีแผ่นเกราะหนา ลำตัวทรงไข่ มีร่องคาดกลางลำตัวชัดเจน" }
     };
 
     const INITIAL_BEFORE_DATA = [
       { phylum: "Phylum Cyanobacteria", genus: "Anabaena", taxon: "Anabaena sp.", isCustom: false, counts: [2, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Cyanobacteria", genus: "Cylindrospermopsis", taxon: "Cylindrospermopsis sp.", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
-      { phylum: "Phylum Cyanobacteria", genus: "Geitlerinema", taxon: "Geitlerinema sp.", isCustom: true, counts: [1, 0, 0, 0, 0], description: "รายการเพิ่มใหม่จากชุดข้อมูลก่อนงาน" },
+      { phylum: "Phylum Cyanobacteria", genus: "Geitlerinema", taxon: "Geitlerinema sp.", isCustom: true, counts: [1, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Cyanobacteria", genus: "Merismopedia", taxon: "Merismopedia sp.", isCustom: false, counts: [0, 0, 0, 0, 1], description: "" },
       { phylum: "Phylum Cyanobacteria", genus: "Microcystis", taxon: "Microcystis sp.", isCustom: false, counts: [0, 0, 0, 1, 2], description: "" },
       { phylum: "Phylum Cyanobacteria", genus: "Oscillatoria", taxon: "Oscillatoria sp.", isCustom: false, counts: [0, 0, 0, 0, 1], description: "" },
-      { phylum: "Phylum Cyanobacteria", genus: "Planktolyngbya", taxon: "Planktolyngbya limnetica", isCustom: true, counts: [3, 0, 0, 0, 0], description: "รายการเพิ่มใหม่จากชุดข้อมูลก่อนงาน" },
-      { phylum: "Phylum Cyanobacteria", genus: "Pseudanabaena", taxon: "Pseudanabaena sp.", isCustom: true, counts: [2, 0, 0, 0, 0], description: "รายการเพิ่มใหม่จากชุดข้อมูลก่อนงาน" },
+      { phylum: "Phylum Cyanobacteria", genus: "Planktolyngbya", taxon: "Planktolyngbya limnetica", isCustom: true, counts: [3, 0, 0, 0, 0], description: "" },
+      { phylum: "Phylum Cyanobacteria", genus: "Pseudanabaena", taxon: "Pseudanabaena sp.", isCustom: true, counts: [2, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Cyanobacteria", genus: "Spirulina", taxon: "Spirulina sp.", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
 
-      { phylum: "Phylum Euglenophyta", genus: "Anisonema", taxon: "Anisonema sp.", isCustom: true, counts: [0, 0, 0, 0, 1], description: "รายการเพิ่มใหม่ (ย้ายหมวด Euglenophyta)" },
+      { phylum: "Phylum Euglenophyta", genus: "Anisonema", taxon: "Anisonema sp.", isCustom: true, counts: [0, 0, 0, 0, 1], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Euglena", taxon: "Euglena sp.", isCustom: false, counts: [2, 0, 0, 0, 7], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Euglena", taxon: "Euglena acus", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Euglena", taxon: "Euglena gracilis", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Lepocinclis", taxon: "Lepocinclis salina", isCustom: false, counts: [1, 0, 0, 0, 13], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Lepocinclis", taxon: "Lepocinclis sp.", isCustom: false, counts: [0, 0, 0, 0, 3], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Lepocinclis", taxon: "Lepocinclis ovum", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
-      { phylum: "Phylum Euglenophyta", genus: "Menoidium", taxon: "Menoidium sp.", isCustom: true, counts: [2, 0, 0, 0, 0], description: "รายการเพิ่มใหม่ (ย้ายหมวด Euglenophyta)" },
+      { phylum: "Phylum Euglenophyta", genus: "Menoidium", taxon: "Menoidium sp.", isCustom: true, counts: [2, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Phacus", taxon: "Phacus sp.", isCustom: false, counts: [0, 0, 0, 0, 5], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Phacus", taxon: "Phacus longicauda", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Euglenophyta", genus: "Phacus", taxon: "Phacus pleuronectes", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
@@ -1019,9 +1106,9 @@
       { phylum: "Phylum Chlorophyta", genus: "Actinastrum", taxon: "Actinastrum sp.", isCustom: false, counts: [1, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Chlorophyta", genus: "Actinastrum", taxon: "Actinastrum hantzschii", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
       { phylum: "Phylum Chlorophyta", genus: "Carteria", taxon: "Carteria sp.", isCustom: false, counts: [0, 0, 0, 0, 1], description: "" },
-      { phylum: "Phylum Chlorophyta", genus: "Chlorella", taxon: "Chlorella sp.", isCustom: true, counts: [21, 0, 0, 0, 112], description: "รายการเพิ่มใหม่จากชุดข้อมูลก่อนงาน" },
+      { phylum: "Phylum Chlorophyta", genus: "Chlorella", taxon: "Chlorella sp.", isCustom: true, counts: [21, 0, 0, 0, 112], description: "" },
       { phylum: "Phylum Chlorophyta", genus: "Coelastrum", taxon: "Coelastrum sp.", isCustom: false, counts: [0, 0, 0, 0, 2], description: "" },
-      { phylum: "Phylum Chlorophyta", genus: "Dimorphococcus", taxon: "Dimorphococcus sp.", isCustom: true, counts: [0, 0, 0, 0, 1], description: "รายการเพิ่มใหม่ (ย้ายหมวด Chlorophyta)" },
+      { phylum: "Phylum Chlorophyta", genus: "Dimorphococcus", taxon: "Dimorphococcus sp.", isCustom: true, counts: [0, 0, 0, 0, 1], description: "" },
       { phylum: "Phylum Chlorophyta", genus: "Eudorina", taxon: "Eudorina sp.", isCustom: false, counts: [0, 0, 0, 0, 1], description: "" },
       { phylum: "Phylum Chlorophyta", genus: "Pandorina", taxon: "Pandorina sp.", isCustom: false, counts: [0, 0, 0, 0, 1], description: "" },
       { phylum: "Phylum Chlorophyta", genus: "Pediastrum", taxon: "Pediastrum duplex", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
@@ -1034,7 +1121,7 @@
       { phylum: "Phylum Chlorophyta", genus: "Volvox", taxon: "Volvox sp.", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
 
       { phylum: "Phylum Charophyta", genus: "Closterium", taxon: "Closterium sp.", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
-      { phylum: "Phylum Charophyta", genus: "Cosmarium", taxon: "Cosmarium sp.", isCustom: true, counts: [0, 0, 0, 0, 3], description: "รายการเพิ่มใหม่ (ย้ายหมวด Charophyta)" },
+      { phylum: "Phylum Charophyta", genus: "Cosmarium", taxon: "Cosmarium sp.", isCustom: true, counts: [0, 0, 0, 0, 3], description: "" },
       { phylum: "Phylum Charophyta", genus: "Staurastrum", taxon: "Staurastrum sp.", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
 
       { phylum: "Phylum Bacillariophyta", genus: "Aulacoseira", taxon: "Aulacoseira sp.", isCustom: false, counts: [0, 0, 0, 0, 0], description: "" },
@@ -1063,9 +1150,11 @@
       }
     };
 
-    // Load saved V_conc from localStorage if available
+    let userEditedPhylum = false;
+    let userEditedDesc = false;
+
     try {
-      const savedVconc = localStorage.getItem("phyto_vconc_v52");
+      const savedVconc = localStorage.getItem("phyto_vconc_v53");
       if (savedVconc) {
         const parsed = JSON.parse(savedVconc);
         if (parsed.before && parsed.after) state.vconc = parsed;
@@ -1074,7 +1163,7 @@
 
     function saveVconcLocal() {
       try {
-        localStorage.setItem("phyto_vconc_v52", JSON.stringify(state.vconc));
+        localStorage.setItem("phyto_vconc_v53", JSON.stringify(state.vconc));
       } catch (e) {}
     }
 
@@ -1109,7 +1198,9 @@
               Number(r.counts[3]) || 0,
               Number(r.counts[4]) || 0
             ];
-            if (r.description) existing.description = r.description;
+            if (r.description && !r.description.startsWith("รายการเพิ่มใหม่")) {
+              existing.description = r.description;
+            }
           } else {
             map.set(key, {
               phylum: r.phylum || "Phylum Chlorophyta",
@@ -1218,18 +1309,73 @@
       }
     }
 
+    /* Add Modal Auto-Detect & Live Preview Logic */
     function openAddModal() {
+      userEditedPhylum = false;
+      userEditedDesc = false;
       document.getElementById("newTaxonInput").value = "";
       document.getElementById("newDescInput").value = "";
+      document.getElementById("newPhylumInput").value = "Phylum Chlorophyta";
       document.getElementById("newInitCountInput").value = "1";
       document.getElementById("newInitCountLabel").textContent =
-        `จำนวนที่นับได้ใน ${SITES[state.activeSite]} (100 ช่อง)`;
+        `4. จำนวนที่นับได้ใน ${SITES[state.activeSite]} (100 ช่อง)`;
+      updateModalPreview();
       document.getElementById("addModal").classList.remove("hidden");
       document.getElementById("newTaxonInput").focus();
     }
 
     function closeAddModal() {
       document.getElementById("addModal").classList.add("hidden");
+    }
+
+    function handleNewTaxonInput() {
+      const raw = document.getElementById("newTaxonInput").value.trim();
+      const firstWord = raw.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, "");
+      const kbEntry = AUTO_TAXA_KB[firstWord];
+
+      if (kbEntry) {
+        if (!userEditedPhylum) {
+          document.getElementById("newPhylumInput").value = kbEntry.phylum;
+        }
+        if (!userEditedDesc) {
+          document.getElementById("newDescInput").value = kbEntry.desc;
+        }
+      } else {
+        if (!userEditedDesc) {
+          document.getElementById("newDescInput").value = "";
+        }
+      }
+      updateModalPreview();
+    }
+
+    function handleManualPhylumChange() {
+      userEditedPhylum = true;
+      updateModalPreview();
+    }
+
+    function updateModalPreview() {
+      const raw = document.getElementById("newTaxonInput").value.trim();
+      const phylum = document.getElementById("newPhylumInput").value;
+      const desc = document.getElementById("newDescInput").value.trim();
+      const genus = raw ? (raw.charAt(0).toUpperCase() + raw.slice(1)).split(/\s+/)[0] : "NewTaxon";
+      const firstWord = genus.toLowerCase().replace(/[^a-z]/g, "");
+      const kbEntry = AUTO_TAXA_KB[firstWord];
+
+      document.getElementById("modalPreviewSvgBox").innerHTML = getMorphologySVG(genus, phylum);
+      document.getElementById("modalPreviewTitle").textContent = raw
+        ? (raw.charAt(0).toUpperCase() + raw.slice(1))
+        : "ตัวอย่างการ์ดที่จะสร้าง";
+      document.getElementById("modalPreviewDesc").textContent =
+        desc || (kbEntry ? kbEntry.desc : "ระบบสร้างไอคอนโครงสร้างตาม Phylum ให้อัตโนมัติ");
+
+      const badge = document.getElementById("modalAutoBadge");
+      if (kbEntry) {
+        badge.className = "auto-status-pill";
+        badge.textContent = "✓ ตรวจพบสกุลในฐานข้อมูลอนุกรมวิธานอัตโนมัติ";
+      } else {
+        badge.className = "auto-status-pill fallback";
+        badge.textContent = "✨ เลือกไอคอนอัตโนมัติตาม " + (PHYLUM_META[phylum]?.short || phylum);
+      }
     }
 
     async function submitNewTaxon() {
@@ -1244,12 +1390,11 @@
       }
 
       const formattedTaxon = rawTaxon.charAt(0).toUpperCase() + rawTaxon.slice(1);
-      const genus = formattedTaxon.split(" ")[0];
+      const genus = formattedTaxon.split(/\s+/)[0];
 
       closeAddModal();
       setSyncStatus("syncing");
 
-      // Optimistic local insert
       ["before", "after"].forEach(p => {
         const exists = state.data[p].some(r => r.taxon.toLowerCase() === formattedTaxon.toLowerCase());
         if (!exists) {
@@ -1348,129 +1493,355 @@
       renderAll();
     }
 
-    /* Two-tier Automatic Morphology SVG Generator */
+    /* Classic High-Detail Per-Genus Blueprint SVG Generator */
     function getMorphologySVG(genus, phylum) {
       const meta = PHYLUM_META[phylum] || PHYLUM_META["Phylum Chlorophyta"];
-      const g = (genus || "").toLowerCase();
-      let shapeSvg = "";
-      let shortLabel = meta.caption;
+      const g = (genus || "").toLowerCase().replace(/[^a-z]/g, "");
+      let svgBody = "";
+      let caption = meta.caption;
 
-      if (["oscillatoria", "planktolyngbya", "geitlerinema", "pseudanabaena", "aulacoseira"].includes(g)) {
-        shortLabel = "เส้นสาย / ทรงกระบอกต่อสาย";
-        shapeSvg = `
-          <rect x="14" y="24" width="62" height="14" rx="4" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>
-          <line x1="26" y1="24" x2="26" y2="38" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <line x1="38" y1="24" x2="38" y2="38" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <line x1="50" y1="24" x2="50" y2="38" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <line x1="62" y1="24" x2="62" y2="38" stroke="${meta.stroke}" stroke-width="1.8"/>
+      if (g === "anabaena" || g === "dolichospermum" || g === "nostoc") {
+        caption = "สายลูกปัด + Heterocyst";
+        svgBody = `
+          <circle cx="18" cy="44" r="7.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <circle cx="33" cy="39" r="7.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <circle cx="48" cy="37" r="7.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <ellipse cx="64" cy="38" rx="9.5" ry="8.5" fill="#fef08a" stroke="${meta.stroke}" stroke-width="2.2"/>
+          <circle cx="80" cy="40" r="7.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <circle cx="95" cy="44" r="7.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <circle cx="108" cy="49" r="6.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
         `;
-      } else if (["anabaena", "cylindrospermopsis"].includes(g)) {
-        shortLabel = "สายลูกปัด + Heterocyst";
-        shapeSvg = `
-          <circle cx="18" cy="31" r="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
-          <circle cx="30" cy="31" r="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
-          <ellipse cx="44" cy="31" rx="8" ry="7" fill="#fef08a" stroke="${meta.stroke}" stroke-width="2.2"/>
-          <circle cx="58" cy="31" r="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
-          <circle cx="70" cy="31" r="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+      } else if (g === "cylindrospermopsis" || g === "raphidiopsis") {
+        caption = "เส้นสายปลายเรียวแหลม";
+        svgBody = `
+          <path d="M12,42 L26,35 L94,35 L108,42 L94,47 L26,47 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <polygon points="12,42 26,35 26,47" fill="#fef08a" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="40" y1="35" x2="40" y2="47" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="56" y1="35" x2="56" y2="47" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="72" y1="35" x2="72" y2="47" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="86" y1="35" x2="86" y2="47" stroke="${meta.stroke}" stroke-width="1.3"/>
         `;
-      } else if (["spirulina"].includes(g)) {
-        shortLabel = "เส้นสายบิดเกลียวสปริง";
-        shapeSvg = `
-          <path d="M14,34 Q22,16 30,34 T46,34 T62,34 T76,28" fill="none" stroke="${meta.stroke}" stroke-width="3.2" stroke-linecap="round"/>
+      } else if (g === "oscillatoria" || g === "planktothrix") {
+        caption = "เส้นสายตรงเซลล์แบนเรียง";
+        svgBody = `
+          <path d="M16,32 L100,32 C106,32 106,48 100,48 L16,48 C10,48 10,32 16,32 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="24" y1="32" x2="24" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="32" y1="32" x2="32" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="40" y1="32" x2="40" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="48" y1="32" x2="48" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="56" y1="32" x2="56" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="64" y1="32" x2="64" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="72" y1="32" x2="72" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="80" y1="32" x2="80" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="88" y1="32" x2="88" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="96" y1="32" x2="96" y2="48" stroke="${meta.stroke}" stroke-width="1.4"/>
         `;
-      } else if (["merismopedia"].includes(g)) {
-        shortLabel = "แผ่นตารางสี่เหลี่ยม";
-        shapeSvg = `
-          <rect x="22" y="14" width="46" height="34" rx="5" fill="none" stroke="${meta.stroke}" stroke-dasharray="3,2" stroke-width="1.6"/>
-          <circle cx="32" cy="23" r="4.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <circle cx="45" cy="23" r="4.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <circle cx="58" cy="23" r="4.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <circle cx="32" cy="38" r="4.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <circle cx="45" cy="38" r="4.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <circle cx="58" cy="38" r="4.5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+      } else if (g === "planktolyngbya" || g === "lyngbya") {
+        caption = "เส้นสายมีปลอกใสหุ้ม";
+        svgBody = `
+          <rect x="10" y="31" width="100" height="18" rx="4" fill="none" stroke="${meta.stroke}" stroke-dasharray="3,2" stroke-width="1.5"/>
+          <rect x="18" y="35" width="84" height="10" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="34" y1="35" x2="34" y2="45" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="50" y1="35" x2="50" y2="45" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="66" y1="35" x2="66" y2="45" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="82" y1="35" x2="82" y2="45" stroke="${meta.stroke}" stroke-width="1.3"/>
         `;
-      } else if (["microcystis", "coelastrum", "eudorina", "pandorina", "volvox"].includes(g)) {
-        shortLabel = "กลุ่มเซลล์ทรงกลม / โคโลนี";
-        shapeSvg = `
-          <circle cx="45" cy="31" r="20" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
-          <circle cx="38" cy="24" r="4" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
-          <circle cx="51" cy="23" r="4" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
-          <circle cx="45" cy="32" r="4" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
-          <circle cx="36" cy="38" r="4" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
-          <circle cx="53" cy="38" r="4" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
+      } else if (g === "geitlerinema") {
+        caption = "เส้นสายผอมเรียวยาว";
+        svgBody = `
+          <path d="M12,44 Q45,32 75,40 T108,36" fill="none" stroke="${meta.stroke}" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M12,44 Q45,32 75,40 T108,36" fill="none" stroke="${meta.fill}" stroke-width="2" stroke-dasharray="6,2"/>
         `;
-      } else if (["phacus"].includes(g)) {
-        shortLabel = "ใบไม้แบนแข็ง + หางแหลม";
-        shapeSvg = `
-          <path d="M45,10 C62,14 66,36 48,44 L45,54 L42,44 C24,36 28,14 45,10 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>
-          <path d="M45,14 Q49,28 45,42" fill="none" stroke="${meta.stroke}" stroke-width="1.5"/>
+      } else if (g === "pseudanabaena") {
+        caption = "สายสั้นมีรอยคอดลึก";
+        svgBody = `
+          <rect x="16" y="34" width="18" height="12" rx="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="36" y="34" width="18" height="12" rx="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="56" y="34" width="18" height="12" rx="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="76" y="34" width="18" height="12" rx="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="96" y="34" width="12" height="12" rx="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
         `;
-      } else if (["euglena", "anisonema", "navicula", "nitzschia", "gyrosigma", "pinnularia"].includes(g)) {
-        shortLabel = "ทรงกระสวย / ทรงเรือ";
-        shapeSvg = `
-          <path d="M14,31 Q45,13 76,31 Q45,49 14,31 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>
-          <line x1="22" y1="31" x2="68" y2="31" stroke="${meta.stroke}" stroke-width="1.5"/>
+      } else if (g === "spirulina" || g === "arthrospira") {
+        caption = "เส้นสายบิดเกลียวสปริง";
+        svgBody = `
+          <path d="M14,45 C20,24 28,24 34,45 C40,60 46,60 52,45 C58,24 66,24 72,45 C78,60 84,60 90,45 C96,24 102,24 108,42" fill="none" stroke="${meta.stroke}" stroke-width="3.6" stroke-linecap="round"/>
         `;
-      } else if (["lepocinclis", "trachelomonas", "strombomonas", "chlorella", "carteria", "cyclotella"].includes(g)) {
-        shortLabel = "ทรงกลม / ทรงไข่มีปลอก";
-        shapeSvg = `
-          <circle cx="45" cy="31" r="17" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.4"/>
-          <circle cx="45" cy="31" r="9" fill="none" stroke="${meta.stroke}" stroke-dasharray="3,2" stroke-width="1.6"/>
+      } else if (g === "merismopedia" || g === "crucigenia") {
+        caption = "แผ่นตารางสี่เหลี่ยม";
+        svgBody = `
+          <rect x="28" y="14" width="64" height="50" rx="7" fill="${meta.fill}" fill-opacity="0.45" stroke="${meta.stroke}" stroke-dasharray="3,2" stroke-width="1.5"/>
+          <circle cx="42" cy="26" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="54" cy="26" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="68" cy="26" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="80" cy="26" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="42" cy="40" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="54" cy="40" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="68" cy="40" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="80" cy="40" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="42" cy="54" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="54" cy="54" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="68" cy="54" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <circle cx="80" cy="54" r="5" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
         `;
-      } else if (["scenedesmus", "quadricoccus", "dimorphococcus"].includes(g)) {
-        shortLabel = "แถวโคโลนี 4 เซลล์ / มีหนาม";
-        shapeSvg = `
-          <line x1="29" y1="18" x2="21" y2="10" stroke="${meta.stroke}" stroke-width="2"/>
-          <line x1="61" y1="18" x2="69" y2="10" stroke="${meta.stroke}" stroke-width="2"/>
-          <line x1="29" y1="44" x2="21" y2="52" stroke="${meta.stroke}" stroke-width="2"/>
-          <line x1="61" y1="44" x2="69" y2="52" stroke="${meta.stroke}" stroke-width="2"/>
-          <rect x="27" y="18" width="9" height="26" rx="4" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <rect x="36" y="18" width="9" height="26" rx="4" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <rect x="45" y="18" width="9" height="26" rx="4" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
-          <rect x="54" y="18" width="9" height="26" rx="4" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+      } else if (g === "microcystis" || g === "aphanocapsa") {
+        caption = "กลุ่มเซลล์จิ๋วในเมือกใส";
+        svgBody = `
+          <path d="M35,20 C52,10 85,14 92,32 C98,50 82,66 60,65 C36,64 22,52 25,35 C27,26 28,24 35,20 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-dasharray="3,2" stroke-width="1.6"/>
+          <circle cx="46" cy="30" r="3.2" fill="${meta.stroke}"/><circle cx="58" cy="25" r="3.2" fill="${meta.stroke}"/>
+          <circle cx="71" cy="28" r="3.2" fill="${meta.stroke}"/><circle cx="40" cy="41" r="3.2" fill="${meta.stroke}"/>
+          <circle cx="53" cy="38" r="3.2" fill="${meta.stroke}"/><circle cx="65" cy="40" r="3.2" fill="${meta.stroke}"/>
+          <circle cx="78" cy="39" r="3.2" fill="${meta.stroke}"/><circle cx="47" cy="51" r="3.2" fill="${meta.stroke}"/>
+          <circle cx="60" cy="52" r="3.2" fill="${meta.stroke}"/><circle cx="72" cy="50" r="3.2" fill="${meta.stroke}"/>
         `;
-      } else if (["pediastrum", "actinastrum", "tetraedron", "staurastrum", "ceratium"].includes(g)) {
-        shortLabel = "ทรงแฉกดาว / เฟืองจักร";
-        shapeSvg = `
-          <polygon points="45,8 53,23 70,23 57,34 62,50 45,40 28,50 33,34 20,23 37,23" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+      } else if (g === "euglena" || g === "colacium") {
+        caption = "ทรงกระสวย + จุดตาแดง";
+        svgBody = `
+          <path d="M10,39 Q20,30 28,39" fill="none" stroke="${meta.stroke}" stroke-width="1.6"/>
+          <path d="M28,39 C44,22 78,24 104,39 C78,54 44,56 28,39 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <circle cx="38" cy="36" r="2.8" fill="#dc2626"/>
+          <ellipse cx="56" cy="36" rx="6" ry="3.5" fill="#86efac" stroke="${meta.stroke}" stroke-width="1"/>
+          <ellipse cx="72" cy="41" rx="6" ry="3.5" fill="#86efac" stroke="${meta.stroke}" stroke-width="1"/>
         `;
-      } else if (["closterium", "menoidium", "synedra", "ankistrodesmus"].includes(g)) {
-        shortLabel = "เสี้ยวพระจันทร์ / ทรงเข็ม";
-        shapeSvg = `
-          <path d="M16,42 Q45,10 74,42 Q45,26 16,42 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>
+      } else if (g === "phacus") {
+        caption = "ใบไม้แบนแข็ง + หางแหลม";
+        svgBody = `
+          <path d="M60,12 C84,16 90,46 65,56 L60,72 L55,56 C30,46 36,16 60,12 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <path d="M60,16 Q66,35 60,54" fill="none" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <path d="M49,20 Q53,36 50,50" fill="none" stroke="${meta.stroke}" stroke-dasharray="2,2" stroke-width="1.1"/>
+          <path d="M71,20 Q67,36 70,50" fill="none" stroke="${meta.stroke}" stroke-dasharray="2,2" stroke-width="1.1"/>
+          <circle cx="55" cy="22" r="2.5" fill="#dc2626"/>
         `;
-      } else if (["cosmarium"].includes(g)) {
-        shortLabel = "สมมาตรคอดเว้าตรงกลาง";
-        shapeSvg = `
-          <path d="M26,22 C26,12 64,12 64,22 C64,28 53,31 53,31 C53,31 64,34 64,40 C64,50 26,50 26,40 C26,34 37,31 37,31 C37,31 26,28 26,22 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>
+      } else if (g === "lepocinclis") {
+        caption = "ทรงไข่แข็ง + ติ่งหางสั้น";
+        svgBody = `
+          <ellipse cx="58" cy="38" rx="24" ry="18" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <polygon points="82,38 94,35 94,41" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <path d="M40,29 Q58,36 76,28" fill="none" stroke="${meta.stroke}" stroke-width="1.2"/>
+          <path d="M36,39 Q58,46 80,38" fill="none" stroke="${meta.stroke}" stroke-width="1.2"/>
+          <path d="M42,48 Q58,53 74,47" fill="none" stroke="${meta.stroke}" stroke-width="1.2"/>
         `;
-      } else if (["peridinium"].includes(g)) {
-        shortLabel = "แผ่นเกราะ + ร่องคาดกลาง";
-        shapeSvg = `
-          <polygon points="45,10 66,26 60,48 30,48 24,26" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>
-          <line x1="23" y1="29" x2="67" y2="29" stroke="${meta.stroke}" stroke-width="2.6"/>
+      } else if (g === "trachelomonas") {
+        caption = "ปลอกแข็งกลมสีน้ำตาล";
+        svgBody = `
+          <circle cx="60" cy="41" r="22" fill="#fed7aa" stroke="#9a3412" stroke-width="2.4"/>
+          <rect x="54" y="14" width="12" height="5" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+          <circle cx="60" cy="42" r="14" fill="${meta.fill}" stroke="${meta.stroke}" stroke-dasharray="2,2" stroke-width="1.3"/>
+        `;
+      } else if (g === "strombomonas") {
+        caption = "ปลอกทรงแจกันคอสูง";
+        svgBody = `
+          <path d="M54,13 L66,13 L66,22 C82,27 84,48 68,58 L60,67 L52,58 C36,48 38,27 54,22 Z" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+          <ellipse cx="60" cy="41" rx="12" ry="14" fill="${meta.fill}" stroke="${meta.stroke}" stroke-dasharray="2,2" stroke-width="1.2"/>
+        `;
+      } else if (g === "anisonema") {
+        caption = "ไร้สีแบนรี + แส้ 2 เส้น";
+        svgBody = `
+          <path d="M22,38 Q35,28 42,35" fill="none" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <path d="M42,42 Q26,54 14,52" fill="none" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <ellipse cx="64" cy="39" rx="24" ry="15" fill="#f8fafc" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="42" y1="39" x2="86" y2="39" stroke="${meta.stroke}" stroke-width="1.4"/>
+        `;
+      } else if (g === "menoidium") {
+        caption = "ไร้สีโค้งเสี้ยว + ปลายเรียว";
+        svgBody = `
+          <path d="M26,48 C34,20 76,18 94,44 C76,34 46,35 32,52 Z" fill="#f8fafc" stroke="${meta.stroke}" stroke-width="2"/>
+          <path d="M16,45 Q22,42 28,48" fill="none" stroke="${meta.stroke}" stroke-width="1.5"/>
+        `;
+      } else if (g === "chlorella") {
+        caption = "เซลล์กลมเดี่ยวคลอโรพลาสต์ถ้วย";
+        svgBody = `
+          <circle cx="60" cy="40" r="20" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>
+          <path d="M45,35 A16,16 0 1,0 75,35 A11,11 0 1,1 45,35 Z" fill="#4ade80" stroke="${meta.stroke}" stroke-width="1.2"/>
+        `;
+      } else if (g === "scenedesmus" || g === "desmodesmus") {
+        caption = "แถว 4 เซลล์ + หนามมุม";
+        svgBody = `
+          <line x1="38" y1="20" x2="26" y2="10" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="82" y1="20" x2="94" y2="10" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="38" y1="58" x2="26" y2="68" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="82" y1="58" x2="94" y2="68" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="35" y="20" width="12" height="38" rx="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="47" y="20" width="12" height="38" rx="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="59" y="20" width="12" height="38" rx="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="71" y="20" width="12" height="38" rx="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+        `;
+      } else if (g === "pediastrum") {
+        caption = "แผ่นกลมคล้ายเฟืองจักร";
+        svgBody = `
+          <polygon points="60,8 66,20 79,13 77,26 91,27 82,38 92,48 78,51 81,64 67,59 60,71 53,59 39,64 42,51 28,48 38,38 29,27 43,26 41,13 54,20" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <circle cx="60" cy="39" r="11" fill="none" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="60" y1="20" x2="60" y2="59" stroke="${meta.stroke}" stroke-width="1.1"/>
+          <line x1="38" y1="39" x2="82" y2="39" stroke="${meta.stroke}" stroke-width="1.1"/>
+        `;
+      } else if (g === "coelastrum") {
+        caption = "ทรงกลมกลวงคล้ายลูกบอล";
+        svgBody = `
+          <circle cx="60" cy="40" r="24" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <circle cx="60" cy="23" r="6.5" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
+          <circle cx="45" cy="33" r="6.5" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
+          <circle cx="75" cy="33" r="6.5" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
+          <circle cx="60" cy="41" r="6.5" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
+          <circle cx="47" cy="50" r="6.5" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
+          <circle cx="73" cy="50" r="6.5" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>
+        `;
+      } else if (g === "actinastrum") {
+        caption = "แฉกดาว 8 แขนพุ่งออก";
+        svgBody = `
+          <ellipse cx="60" cy="21" rx="4" ry="14" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <ellipse cx="60" cy="59" rx="4" ry="14" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <ellipse cx="41" cy="40" rx="14" ry="4" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <ellipse cx="79" cy="40" rx="14" ry="4" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <ellipse cx="47" cy="27" rx="4" ry="12" transform="rotate(-45 47 27)" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <ellipse cx="73" cy="53" rx="4" ry="12" transform="rotate(-45 73 53)" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <ellipse cx="73" cy="27" rx="4" ry="12" transform="rotate(45 73 27)" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+          <ellipse cx="47" cy="53" rx="4" ry="12" transform="rotate(45 47 53)" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.7"/>
+        `;
+      } else if (g === "tetraedron") {
+        caption = "สามเหลี่ยม/หลายแฉกมีหนาม";
+        svgBody = `
+          <path d="M60,14 Q65,42 90,56 Q60,50 30,56 Q55,42 60,14 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="60" y1="14" x2="60" y2="8" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="90" y1="56" x2="96" y2="60" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="30" y1="56" x2="24" y2="60" stroke="${meta.stroke}" stroke-width="1.8"/>
+        `;
+      } else if (g === "carteria" || g === "chlamydomonas") {
+        caption = "เซลล์กลมมีแส้ที่ปลายหัว";
+        svgBody = `
+          <path d="M56,22 Q44,10 36,14" fill="none" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <path d="M64,22 Q76,10 84,14" fill="none" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <path d="M58,22 Q50,8 44,10" fill="none" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <path d="M62,22 Q70,8 76,10" fill="none" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <ellipse cx="60" cy="43" rx="18" ry="20" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <circle cx="53" cy="34" r="2.2" fill="#dc2626"/>
+        `;
+      } else if (g === "eudorina" || g === "pandorina" || g === "volvox") {
+        caption = g === "volvox" ? "ทรงกลมใหญ่มีลูกข้างใน" : "โคโลนีทรงกลมในวุ้นใส";
+        svgBody = `
+          <circle cx="60" cy="40" r="25" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <circle cx="48" cy="27" r="3.5" fill="${meta.stroke}"/><circle cx="72" cy="27" r="3.5" fill="${meta.stroke}"/>
+          <circle cx="43" cy="41" r="3.5" fill="${meta.stroke}"/><circle cx="77" cy="41" r="3.5" fill="${meta.stroke}"/>
+          <circle cx="50" cy="54" r="3.5" fill="${meta.stroke}"/><circle cx="70" cy="54" r="3.5" fill="${meta.stroke}"/>
+          ${g === "volvox"
+            ? `<circle cx="55" cy="39" r="7" fill="#fff" stroke="${meta.stroke}" stroke-width="1.4"/><circle cx="67" cy="44" r="5.5" fill="#fff" stroke="${meta.stroke}" stroke-width="1.4"/>`
+            : `<circle cx="60" cy="39" r="4" fill="${meta.stroke}"/>`}
+        `;
+      } else if (g === "quadricoccus" || g === "dimorphococcus") {
+        caption = "กลุ่ม 4 เซลล์เชื่อมก้านใส";
+        svgBody = `
+          <line x1="46" y1="28" x2="74" y2="52" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <line x1="74" y1="28" x2="46" y2="52" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <ellipse cx="44" cy="26" rx="7" ry="10" transform="rotate(-30 44 26)" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <ellipse cx="76" cy="26" rx="7" ry="10" transform="rotate(30 76 26)" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <ellipse cx="44" cy="54" rx="7" ry="10" transform="rotate(30 44 54)" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <ellipse cx="76" cy="54" rx="7" ry="10" transform="rotate(-30 76 54)" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+        `;
+      } else if (g === "closterium") {
+        caption = "โค้งเสี้ยวพระจันทร์ปลายแหลม";
+        svgBody = `
+          <path d="M18,54 C36,14 84,14 102,54 C82,32 38,32 18,54 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="60" y1="23" x2="60" y2="37" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <circle cx="44" cy="32" r="2.2" fill="${meta.stroke}"/>
+          <circle cx="76" cy="32" r="2.2" fill="${meta.stroke}"/>
+        `;
+      } else if (g === "cosmarium" || g === "euastrum" || g === "micrasterias") {
+        caption = "สมมาตรคอดเว้าตรงกลาง";
+        svgBody = `
+          <path d="M35,28 C35,14 85,14 85,28 C85,36 69,40 69,40 C69,40 85,44 85,52 C85,66 35,66 35,52 C35,44 51,40 51,40 C51,40 35,36 35,28 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="51" y1="40" x2="69" y2="40" stroke="${meta.stroke}" stroke-width="1.6"/>
+        `;
+      } else if (g === "staurastrum" || g === "staurodesmus") {
+        caption = "เดสมิดส์มีแฉกยื่นสมมาตร";
+        svgBody = `
+          <polygon points="60,12 68,32 92,28 73,43 85,64 60,51 35,64 47,43 28,28 52,32" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.9"/>
+        `;
+      } else if (g === "spirogyra") {
+        caption = "เส้นสายคลอโรพลาสต์เกลียว";
+        svgBody = `
+          <rect x="14" y="30" width="92" height="20" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="60" y1="30" x2="60" y2="50" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <path d="M16,46 Q28,31 38,46 T60,46 T82,46 T104,46" fill="none" stroke="#15803d" stroke-width="2.4"/>
+        `;
+      } else if (g === "cyclotella" || g === "stephanodiscus") {
+        caption = "ตลับกลมลายขีดรัศมี";
+        svgBody = `
+          <circle cx="60" cy="40" r="24" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>
+          <circle cx="60" cy="40" r="13" fill="#fff" stroke="${meta.stroke}" stroke-width="1.4"/>
+          <line x1="60" y1="16" x2="60" y2="27" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <line x1="60" y1="53" x2="60" y2="64" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <line x1="36" y1="40" x2="47" y2="40" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <line x1="73" y1="40" x2="84" y2="40" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <line x1="43" y1="23" x2="51" y2="31" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <line x1="69" y1="49" x2="77" y2="57" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <line x1="77" y1="23" x2="69" y2="31" stroke="${meta.stroke}" stroke-width="1.5"/>
+          <line x1="51" y1="49" x2="43" y2="57" stroke="${meta.stroke}" stroke-width="1.5"/>
+        `;
+      } else if (g === "aulacoseira" || g === "melosira") {
+        caption = "ทรงกระบอกต่อสายข้อไผ่";
+        svgBody = `
+          <rect x="16" y="31" width="28" height="18" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="46" y="31" width="28" height="18" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <rect x="76" y="31" width="28" height="18" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="44" y1="34" x2="46" y2="34" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="44" y1="46" x2="46" y2="46" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="74" y1="34" x2="76" y2="34" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="74" y1="46" x2="76" y2="46" stroke="${meta.stroke}" stroke-width="2"/>
+        `;
+      } else if (g === "navicula" || g === "cymbella" || g === "gomphonema" || g === "pinnularia") {
+        caption = "ทรงเรือสมมาตร + ร่องกลาง";
+        svgBody = `
+          <path d="M16,40 Q60,18 104,40 Q60,62 16,40 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="24" y1="40" x2="96" y2="40" stroke="${meta.stroke}" stroke-width="1.6"/>
+          <circle cx="60" cy="40" r="2.5" fill="${meta.stroke}"/>
+          <line x1="44" y1="30" x2="44" y2="50" stroke="${meta.stroke}" stroke-dasharray="2,2" stroke-width="1.2"/>
+          <line x1="76" y1="30" x2="76" y2="50" stroke="${meta.stroke}" stroke-dasharray="2,2" stroke-width="1.2"/>
+        `;
+      } else if (g === "nitzschia" || g === "synedra" || g === "ulnaria" || g === "fragilaria") {
+        caption = "ทรงเข็มเรียวยาวปลายแหลม";
+        svgBody = `
+          <path d="M10,40 L26,34 L94,34 L110,40 L94,46 L26,46 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.8"/>
+          <line x1="26" y1="36" x2="94" y2="36" stroke="${meta.stroke}" stroke-dasharray="2,3" stroke-width="1.6"/>
+        `;
+      } else if (g === "gyrosigma") {
+        caption = "ไดอะตอมโค้งบิดรูปตัว S";
+        svgBody = `
+          <path d="M16,52 C34,52 44,24 62,24 C80,24 90,28 104,28 C86,28 76,56 58,56 C40,56 30,52 16,52 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.9"/>
+        `;
+      } else if (g === "peridinium" || g === "gymnodinium") {
+        caption = "แผ่นเกราะ + ร่องคาดกลาง";
+        svgBody = `
+          <polygon points="60,12 86,32 78,60 42,60 34,32" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>
+          <line x1="33" y1="38" x2="87" y2="38" stroke="${meta.stroke}" stroke-width="3"/>
+          <line x1="60" y1="12" x2="60" y2="38" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="52" y1="38" x2="48" y2="60" stroke="${meta.stroke}" stroke-width="1.3"/>
+          <line x1="68" y1="38" x2="72" y2="60" stroke="${meta.stroke}" stroke-width="1.3"/>
+        `;
+      } else if (g === "ceratium") {
+        caption = "ทรงมีเขาแหลม 3–4 แฉก";
+        svgBody = `
+          <path d="M60,8 L65,32 L88,62 L73,46 L60,48 L45,66 L49,44 L32,60 L54,32 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1.9"/>
+          <line x1="48" y1="39" x2="72" y2="39" stroke="${meta.stroke}" stroke-width="2.2"/>
         `;
       } else {
-        // Fallback Tier 2 based on Phylum
+        // Fallback by Phylum
         if (phylum === "Phylum Cyanobacteria") {
-          shapeSvg = `<rect x="16" y="25" width="58" height="12" rx="6" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/><line x1="30" y1="25" x2="30" y2="37" stroke="${meta.stroke}" stroke-width="1.8"/><line x1="45" y1="25" x2="45" y2="37" stroke="${meta.stroke}" stroke-width="1.8"/><line x1="60" y1="25" x2="60" y2="37" stroke="${meta.stroke}" stroke-width="1.8"/>`;
+          svgBody = `<rect x="18" y="33" width="84" height="14" rx="7" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/><line x1="36" y1="33" x2="36" y2="47" stroke="${meta.stroke}" stroke-width="1.5"/><line x1="54" y1="33" x2="54" y2="47" stroke="${meta.stroke}" stroke-width="1.5"/><line x1="72" y1="33" x2="72" y2="47" stroke="${meta.stroke}" stroke-width="1.5"/><line x1="90" y1="33" x2="90" y2="47" stroke="${meta.stroke}" stroke-width="1.5"/>`;
         } else if (phylum === "Phylum Euglenophyta") {
-          shapeSvg = `<path d="M16,31 Q45,14 74,31 Q45,48 16,31 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/><circle cx="28" cy="30" r="2.5" fill="#dc2626"/>`;
+          svgBody = `<path d="M22,40 Q60,18 98,40 Q60,62 22,40 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/><circle cx="38" cy="38" r="2.8" fill="#dc2626"/>`;
         } else if (phylum === "Phylum Bacillariophyta") {
-          shapeSvg = `<rect x="18" y="22" width="54" height="18" rx="9" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/><line x1="24" y1="31" x2="66" y2="31" stroke="${meta.stroke}" stroke-width="1.6"/>`;
+          svgBody = `<path d="M18,40 Q60,20 102,40 Q60,60 18,40 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/><line x1="26" y1="40" x2="94" y2="40" stroke="${meta.stroke}" stroke-width="1.6"/>`;
         } else if (phylum === "Phylum Dinophyta") {
-          shapeSvg = `<polygon points="45,10 66,27 58,48 32,48 24,27" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/><line x1="23" y1="29" x2="67" y2="29" stroke="${meta.stroke}" stroke-width="2.4"/>`;
+          svgBody = `<polygon points="60,12 86,32 78,60 42,60 34,32" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/><line x1="33" y1="38" x2="87" y2="38" stroke="${meta.stroke}" stroke-width="2.8"/>`;
         } else if (phylum === "Phylum Charophyta") {
-          shapeSvg = `<path d="M18,40 Q45,12 72,40 Q45,26 18,40 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/>`;
+          svgBody = `<path d="M22,52 C40,16 80,16 98,52 C78,34 42,34 22,52 Z" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/>`;
         } else {
-          shapeSvg = `<circle cx="45" cy="31" r="17" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2.2"/><circle cx="45" cy="31" r="7" fill="#fff" stroke="${meta.stroke}" stroke-width="1.6"/>`;
+          svgBody = `<circle cx="60" cy="40" r="21" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="2"/><circle cx="60" cy="40" r="9" fill="#fff" stroke="${meta.stroke}" stroke-width="1.5"/>`;
         }
       }
 
       return `
         <div class="svg-box" style="background:${meta.bg}; color:${meta.stroke};">
-          <svg width="90" height="58" viewBox="0 0 90 58">${shapeSvg}</svg>
-          <div class="svg-caption">${shortLabel}</div>
+          <svg width="116" height="72" viewBox="0 0 120 76">${svgBody}</svg>
+          <div class="svg-caption">${caption}</div>
         </div>
       `;
     }
@@ -1521,11 +1892,11 @@
       const list = state.data[state.period];
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      // Group taxa by Genus
       const genusMap = new Map();
       list.forEach(item => {
         if (state.phylumFilter !== "ALL" && item.phylum !== state.phylumFilter) return;
-        const descText = item.description || GENUS_DESCRIPTIONS[item.genus] || "";
+        const gKey = item.genus.toLowerCase().replace(/[^a-z]/g, "");
+        const descText = item.description || AUTO_TAXA_KB[gKey]?.desc || "";
         const matchSearch = !q ||
           item.genus.toLowerCase().includes(q) ||
           item.taxon.toLowerCase().includes(q) ||
@@ -1561,8 +1932,9 @@
       grid.innerHTML = groups.map(grp => {
         const meta = PHYLUM_META[grp.phylum] || PHYLUM_META["Phylum Chlorophyta"];
         const hasCustom = grp.items.some(i => i.isCustom);
+        const gKey = grp.genus.toLowerCase().replace(/[^a-z]/g, "");
         const customDesc = grp.items.find(i => i.description)?.description;
-        const mainDesc = customDesc || GENUS_DESCRIPTIONS[grp.genus] || "แพลงก์ตอนพืชน้ำจืดในฐานข้อมูลห้องปฏิบัติการ";
+        const mainDesc = customDesc || AUTO_TAXA_KB[gKey]?.desc || "แพลงก์ตอนพืชน้ำจืดในฐานข้อมูลห้องปฏิบัติการ";
 
         grp.items.sort((a, b) => a.taxon.localeCompare(b.taxon));
 
@@ -1752,7 +2124,6 @@
     }
 
     function renderAnalysisTab() {
-      // 1. Render V_conc inputs
       const vGrid = document.getElementById("vconcGrid");
       vGrid.innerHTML = SITES.map((sName, idx) => `
         <div class="vconc-item">
@@ -1766,7 +2137,6 @@
         </div>
       `).join("");
 
-      // 2. Render Ecological Indices Table
       const iTbody = document.getElementById("indicesTbody");
       let iHtml = "";
 
@@ -1792,7 +2162,6 @@
         `;
       }
 
-      // Overall pooled across 5 sites
       const allB = computeSiteMetrics(state.data.before, -1, 100);
       const allA = computeSiteMetrics(state.data.after, -1, 100);
       const allIs = computeSorensen(allB.presentSet, allA.presentSet);
@@ -1814,7 +2183,6 @@
       `;
       iTbody.innerHTML = iHtml;
 
-      // 3. Render Density Table for active period
       const periodLabel = state.period === "before" ? "รอบก่อนงานเกษตรแฟร์ (Before)" : "รอบหลังงานเกษตรแฟร์ (After)";
       document.getElementById("densityTableTitle").textContent = `3. ตารางความหนาแน่นแพลงก์ตอนพืชรายชนิด (units/L) — ${periodLabel}`;
 
@@ -1944,7 +2312,6 @@
       if (state.activeTab === 3) renderAnalysisTab();
     }
 
-    // Initial render + remote sync
     renderAll();
     fetchRemoteData();
   </script>
